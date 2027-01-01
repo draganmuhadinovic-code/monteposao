@@ -3,49 +3,190 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
   <title>MontePosao — Oglasi i usluge (Crna Gora)</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #16181d; }
-    header { background: #0f172a; color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    main { max-width: 780px; margin: 20px auto; padding: 0 16px; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    button { padding: 8px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; }
-    button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .btn-add { background: #16a34a; color: #fff; border: none; font-weight: 600; }
-    .city-bar { margin-bottom: 16px; }
-    select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 15px; color: #16181d; font-family: inherit; }
-    select { max-width: 320px; }
-    .form-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 13px; color: #334155; margin-bottom: 4px; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
-    .meta { font-size: 13px; color: #475569; margin-bottom: 6px; }
-    .empty { background: #fff; border-radius: 12px; padding: 18px; border: 1px dashed #cbd5e1; color: #475569; text-align: center; }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #16a34a;
+      --accent-dark: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 18px 16px;
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+
+    main { max-width: 780px; margin: 16px auto 32px; padding: 0 14px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .filters button {
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: #334155;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .filters button.active {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,.18);
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add:active { background: var(--accent-dark); }
+
+    .btn-sec {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .city-bar { margin-bottom: 14px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 15px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid #0f172a;
+      outline-offset: 1px;
+    }
+
+    .form-box {
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15,23,42,.06);
+    }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(15,23,42,.04);
+    }
+    .card-top {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .badge.firma { background: #dbeafe; color: #1d4ed8; }
+    .badge.majstor { background: #dcfce7; color: #15803d; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-info { margin: 6px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+
+    .empty {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px 16px;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1 style="margin:0;font-size:22px;">MontePosao</h1>
-      <p style="margin:4px 0 0;font-size:14px;opacity:.85;">Lokalni oglasi za poslove i majstore — Crna Gora</p>
+    <div class="header-inner">
+      <div>
+        <h1>MontePosao</h1>
+        <p>Poslovi i majstori — Crna Gora</p>
+      </div>
+      <button class="btn-add" onclick="toggleForm()">+ Dodaj oglas</button>
     </div>
-    <button class="btn-add" onclick="toggleForm()">+ Dodaj oglas</button>
   </header>
 
   <main>
     <section class="form-box" id="addFormBox" style="display:none;">
-      <h2 style="margin:0 0 12px;font-size:18px;">Novi oglas</h2>
+      <h2 style="margin:0 0 12px;font-size:17px;">Novi oglas</h2>
       <form onsubmit="addAd(event)">
         <div class="field">
-          <label for="adType">Rubrika (odvojeno)</label>
-          <select id="adType" required style="max-width:100%;">
-            <option value="firma">Firma traži radnika</option>
-            <option value="majstor">Čovjek / majstor nudi uslugu</option>
+          <label for="adType">Rubrika</label>
+          <select id="adType" required>
+            <option value="firma">Firme (traže radnike)</option>
+            <option value="majstor">Usluge (ljudi nude usluge)</option>
           </select>
         </div>
         <div class="field">
           <label for="adCity">Grad (opština)</label>
-          <select id="adCity" required style="max-width:100%;"></select>
+          <select id="adCity" required></select>
         </div>
         <div class="field">
           <label for="adTitle">Naslov oglasa</label>
@@ -55,17 +196,17 @@
           <label for="adInfo">Opis i kontakt</label>
           <textarea id="adInfo" rows="3" required placeholder="Smjena, plata ili dogovor, broj telefona..."></textarea>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
           <button type="submit" class="btn-add">Objavi oglas</button>
-          <button type="button" onclick="toggleForm()">Otkaži</button>
+          <button type="button" class="btn-sec" onclick="toggleForm()">Otkaži</button>
         </div>
       </form>
     </section>
 
-    <div class="filters">
+    <div class="filters" role="tablist" aria-label="Filter rubrika">
       <button class="active" onclick="setType('sve', this)">Sve</button>
-      <button onclick="setType('firma', this)">Firme traže radnike</button>
-      <button onclick="setType('majstor', this)">Ljudi nude usluge</button>
+      <button onclick="setType('firma', this)">Firme</button>
+      <button onclick="setType('majstor', this)">Usluge</button>
     </div>
 
     <div class="city-bar" id="cityBar" style="display:none;">
@@ -157,9 +298,20 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(a =>
-        `<div class="card"><div class="meta">${a.city} • ${a.type === 'firma' ? 'Firma traži radnika' : 'Nudi uslugu'}</div><strong>${a.title}</strong><p style="margin:6px 0 0;">${a.info}</p></div>`
-      ).join('');
+      listEl.innerHTML = filtered.map(a => {
+        const badgeClass = a.type === 'firma' ? 'firma' : 'majstor';
+        const badgeText = a.type === 'firma' ? 'Firma traži radnika' : 'Nudi uslugu';
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span class="badge">${a.city}</span>
+            </div>
+            <h2 class="card-title">${a.title}</h2>
+            <p class="card-info">${a.info}</p>
+          </article>
+        `;
+      }).join('');
     }
 
     function setType(type, btn) {
@@ -186,4 +338,3 @@
   </script>
 </body>
 </html>
-
