@@ -37,6 +37,40 @@
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
+    .top-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 11px;
+      padding: 4px 6px 4px 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .top-search input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 6px 4px;
+      font-size: 14px;
+      outline: none;
+      color: var(--ink);
+    }
+    .top-search .icon-btn {
+      min-height: 30px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .top-search .icon-btn.lens {
+      background: var(--accent);
+      color: #fff;
+    }
     h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
     .lang-bar {
       display: flex;
@@ -153,6 +187,12 @@
 <body>
   <div class="wrap">
     <div class="hero">
+      <div class="top-search" role="search">
+        <input id="searchInput" type="search" oninput="setSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAds();}" />
+        <button id="btnClearSearch" class="icon-btn" type="button" onclick="clearSearch()" title="Clear">✕</button>
+        <button id="btnFocusSearch" class="icon-btn lens" type="button" onclick="focusSearch()" aria-label="Search">🔍</button>
+      </div>
+
       <h1>MontePosao</h1>
       <div class="lang-bar" aria-label="Language switcher">
         <button id="btnCg" class="lang-btn active" type="button" title="Crnogorski" onclick="setLang('cg')">
@@ -295,323 +335,181 @@
 
     const TRADES = {
       cg: [
-        'Električar',
-        'Vodoinstalater',
-        'Bravar',
-        'Auto električar',
-        'Servis bijele tehnike i kućnih uređaja',
-        'Zidar',
-        'Moler',
-        'Klima servis',
-        'Keramičar',
-        'Parketar',
-        'Stolar',
-        'Ostalo'
+        'Električar', 'Vodoinstalater', 'Bravar', 'Auto električar',
+        'Servis bijele tehnike i kućnih uređaja', 'Zidar', 'Moler',
+        'Klima servis', 'Keramičar', 'Parketar', 'Stolar', 'Ostalo'
       ],
       en: [
-        'Electrician',
-        'Plumber',
-        'Locksmith / Metalworker',
-        'Auto Electrician',
-        'Appliance Repair',
-        'Mason / Bricklayer',
-        'Painter',
-        'AC / HVAC Service',
-        'Tiler',
-        'Parquet Installer',
-        'Carpenter',
-        'Other'
+        'Electrician', 'Plumber', 'Locksmith / Metalworker', 'Auto Electrician',
+        'Appliance Repair', 'Mason / Bricklayer', 'Painter',
+        'AC / HVAC Service', 'Tiler', 'Parquet Installer', 'Carpenter', 'Other'
       ],
       ru: [
-        'Электрик',
-        'Сантехник',
-        'Слесарь / сварщик',
-        'Автоэлектрик',
-        'Ремонт бытовой техники',
-        'Каменщик',
-        'Маляр',
-        'Сервис кондиционеров',
-        'Плиточник',
-        'Паркетчик',
-        'Столяр',
-        'Другое'
+        'Электрик', 'Сантехник', 'Слесарь / сварщик', 'Автоэлектрик',
+        'Ремонт бытовой техники', 'Каменщик', 'Маляр',
+        'Сервис кондиционеров', 'Плиточник', 'Паркетчик', 'Столяр', 'Другое'
       ],
       uk: [
-        'Електрик',
-        'Сантехнік',
-        'Слюсар / зварювальник',
-        'Автоелектрик',
-        'Ремонт побутової техніки',
-        'Муляр',
-        'Маляр',
-        'Сервіс кондиціонерів',
-        'Плиточник',
-        'Паркетник',
-        'Столяр',
-        'Інше'
+        'Електрик', 'Сантехнік', 'Слюсар / зварювальник', 'Автоелектрик',
+        'Ремонт побутової техніки', 'Муляр', 'Маляр',
+        'Сервіс кондиціонерів', 'Плиточник', 'Паркетник', 'Столяр', 'Інше'
       ],
       tr: [
-        'Elektrikçi',
-        'Tesisatçı',
-        'Çilingir / Demirci',
-        'Oto Elektrikçi',
-        'Beyaz Eşya Servisi',
-        'Duvarcı',
-        'Boyacı',
-        'Klima Servisi',
-        'Fayansçı',
-        'Parkeci',
-        'Marangoz',
-        'Diğer'
+        'Elektrikçi', 'Tesisatçı', 'Çilingir / Demirci', 'Oto Elektrikçi',
+        'Beyaz Eşya Servisi', 'Duvarcı', 'Boyacı',
+        'Klima Servisi', 'Fayansçı', 'Parkeci', 'Marangoz', 'Diğer'
       ]
     };
 
     const I18N = {
       cg: {
         desc: 'Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.',
-        addTop: '+ Dodaj oglas',
-        formTitle: 'Novi oglas',
-        lblType: 'Rubrika',
-        optFirma: 'Firme oglasi (traže radnika)',
-        optMajstor: 'Usluge oglasi (tražim / nudim)',
-        lblCompany: 'Naziv firme',
-        phCompany: 'npr. Elektro Mont d.o.o.',
-        lblCvEmail: 'E-mail za prijem CV-a (opciono)',
-        phCvEmail: 'npr. posao@firma.me',
-        btnSendCv: 'Pošalji CV / Prijavi se',
-        cvSubject: 'Prijava na oglas',
-        lblServiceMode: 'Vrsta usluge',
-        optTrazim: 'Tražim uslugu',
-        optNudim: 'Nudim uslugu',
-        lblTrade: 'Zanimanje / usluga',
-        lblCity: 'Grad (opština)',
-        lblTitle: 'Naslov oglasa',
-        phTitle: 'npr. Električar održavanja ili Servis elektronike',
-        lblInfo: 'Opis',
+        addTop: '+ Dodaj oglas', formTitle: 'Novi oglas', lblType: 'Rubrika',
+        optFirma: 'Firme oglasi (traže radnika)', optMajstor: 'Usluge oglasi (tražim / nudim)',
+        lblCompany: 'Naziv firme', phCompany: 'npr. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail za prijem CV-a (opciono)', phCvEmail: 'npr. posao@firma.me',
+        btnSendCv: 'Pošalji CV / Prijavi se', cvSubject: 'Prijava na oglas',
+        lblServiceMode: 'Vrsta usluge', optTrazim: 'Tražim uslugu', optNudim: 'Nudim uslugu',
+        lblTrade: 'Zanimanje / usluga', lblCity: 'Grad (opština)', lblTitle: 'Naslov oglasa',
+        phTitle: 'npr. Električar održavanja ili Servis elektronike', lblInfo: 'Opis',
         phInfo: 'Smjena, dogovor, e-mail, opis posla...',
         lblContact: 'Kontakt tel. / Viber / WhatsApp / Telegram',
         phContact: 'npr. +382 67 123 456 (Viber, WhatsApp, Telegram)',
-        publish: 'Pošalji oglas',
-        cancel: 'Otkaži',
-        tabSve: 'Svi oglasi',
-        tabFirma: 'Firme oglasi',
-        tabMajstor: 'Usluge oglasi',
+        publish: 'Pošalji oglas', cancel: 'Otkaži',
+        tabSve: 'Svi oglasi', tabFirma: 'Firme oglasi', tabMajstor: 'Usluge oglasi',
+        phSearch: 'Traži zanimanje, firmu, servis ili oglas...',
         allCities: 'Svi gradovi (Crna Gora)',
-        empty: 'Trenutno nema odobrenih oglasa za izabrani grad i rubriku.',
-        badgeFirma: 'Firme oglas',
-        badgeMajstor: 'Usluge oglas',
+        empty: 'Trenutno nema odobrenih oglasa za izabrane kriterijume.',
+        badgeFirma: 'Firme oglas', badgeMajstor: 'Usluge oglas',
         adSent: 'Oglas je poslat na odobrenje. Pojaviće se čim ga odobriš u Supabase bazi.',
         adErr: 'Greška pri slanju oglasa. Provjeri ključ i RLS politike.',
         msgTitle: 'Poruke, pitanja i sugestije',
         msgNote: 'Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).',
-        lblAuthor: 'Ime ili nadimak',
-        phAuthor: 'npr. Marko / Guest',
-        lblMsg: 'Poruka ili sugestija',
-        phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
-        btnSendMsg: 'Pošalji poruku',
-        msgSent: 'Poruka je poslata u bazu.',
-        msgErr: 'Greška pri slanju poruke.',
-        msgsHeading: 'Poslate na ovom uređaju',
-        prefixCompany: 'Firma',
-        prefixContact: 'Kontakt tel. / Viber / WhatsApp / Telegram'
+        lblAuthor: 'Ime ili nadimak', phAuthor: 'npr. Marko / Guest',
+        lblMsg: 'Poruka ili sugestija', phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
+        btnSendMsg: 'Pošalji poruku', msgSent: 'Poruka je poslata u bazu.',
+        msgErr: 'Greška pri slanju poruke.', msgsHeading: 'Poslate na ovom uređaju',
+        prefixCompany: 'Firma', prefixContact: 'Kontakt tel. / Viber / WhatsApp / Telegram'
       },
       en: {
         desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
-        addTop: '+ Post ad',
-        formTitle: 'New listing',
-        lblType: 'Category',
-        optFirma: 'Company ads (hiring)',
-        optMajstor: 'Service ads (seeking / offering)',
-        lblCompany: 'Company name',
-        phCompany: 'e.g. Elektro Mont d.o.o.',
-        lblCvEmail: 'Email for receiving CVs (optional)',
-        phCvEmail: 'e.g. jobs@company.me',
-        btnSendCv: 'Send CV / Apply',
-        cvSubject: 'Job application',
-        lblServiceMode: 'Service type',
-        optTrazim: 'Looking for service',
-        optNudim: 'Offering service',
-        lblTrade: 'Trade / service',
-        lblCity: 'City (municipality)',
-        lblTitle: 'Listing title',
-        phTitle: 'e.g. Maintenance Electrician or PLC Repair',
-        lblInfo: 'Description',
+        addTop: '+ Post ad', formTitle: 'New listing', lblType: 'Category',
+        optFirma: 'Company ads (hiring)', optMajstor: 'Service ads (seeking / offering)',
+        lblCompany: 'Company name', phCompany: 'e.g. Elektro Mont d.o.o.',
+        lblCvEmail: 'Email for receiving CVs (optional)', phCvEmail: 'e.g. jobs@company.me',
+        btnSendCv: 'Send CV / Apply', cvSubject: 'Job application',
+        lblServiceMode: 'Service type', optTrazim: 'Looking for service', optNudim: 'Offering service',
+        lblTrade: 'Trade / service', lblCity: 'City (municipality)', lblTitle: 'Listing title',
+        phTitle: 'e.g. Maintenance Electrician or PLC Repair', lblInfo: 'Description',
         phInfo: 'Shift, terms, email, job details...',
         lblContact: 'Contact phone / Viber / WhatsApp / Telegram',
         phContact: 'e.g. +382 67 123 456 (Viber, WhatsApp, Telegram)',
-        publish: 'Submit listing',
-        cancel: 'Cancel',
-        tabSve: 'All ads',
-        tabFirma: 'Company ads',
-        tabMajstor: 'Service ads',
+        publish: 'Submit listing', cancel: 'Cancel',
+        tabSve: 'All ads', tabFirma: 'Company ads', tabMajstor: 'Service ads',
+        phSearch: 'Search trade, company, service, or ad...',
         allCities: 'All cities (Montenegro)',
-        empty: 'No approved listings for the selected city and category.',
-        badgeFirma: 'Company ad',
-        badgeMajstor: 'Service ad',
+        empty: 'No approved listings match the current filters.',
+        badgeFirma: 'Company ad', badgeMajstor: 'Service ad',
         adSent: 'Listing submitted for approval. It will appear once approved in Supabase.',
         adErr: 'Error submitting listing. Check key and RLS policies.',
         msgTitle: 'Messages, questions & suggestions',
         msgNote: 'Messages go directly to Supabase (read them in Table Editor).',
-        lblAuthor: 'Name or nickname',
-        phAuthor: 'e.g. Alex / Guest',
-        lblMsg: 'Message or suggestion',
-        phMsg: 'Write a question, city request, or feedback...',
-        btnSendMsg: 'Send message',
-        msgSent: 'Message sent to database.',
-        msgErr: 'Error sending message.',
-        msgsHeading: 'Sent on this device',
-        prefixCompany: 'Company',
-        prefixContact: 'Phone / Viber / WhatsApp / Telegram'
+        lblAuthor: 'Name or nickname', phAuthor: 'e.g. Alex / Guest',
+        lblMsg: 'Message or suggestion', phMsg: 'Write a question, city request, or feedback...',
+        btnSendMsg: 'Send message', msgSent: 'Message sent to database.',
+        msgErr: 'Error sending message.', msgsHeading: 'Sent on this device',
+        prefixCompany: 'Company', prefixContact: 'Phone / Viber / WhatsApp / Telegram'
       },
       ru: {
         desc: 'Местная площадка вакансий, компаний и мастеров в Черногории — открыта и для иностранцев.',
-        addTop: '+ Добавить объявление',
-        formTitle: 'Новое объявление',
-        lblType: 'Раздел',
-        optFirma: 'Вакансии компаний',
-        optMajstor: 'Услуги (ищу / предлагаю)',
-        lblCompany: 'Название компании',
-        phCompany: 'напр. Elektro Mont d.o.o.',
-        lblCvEmail: 'E-mail для резюме (необязательно)',
-        phCvEmail: 'напр. hr@company.me',
-        btnSendCv: 'Отправить резюме',
-        cvSubject: 'Отклик на вакансию',
-        lblServiceMode: 'Тип услуги',
-        optTrazim: 'Ищу услугу',
-        optNudim: 'Предлагаю услугу',
-        lblTrade: 'Специальность / услуга',
-        lblCity: 'Город (муниципалитет)',
-        lblTitle: 'Заголовок объявления',
-        phTitle: 'напр. Электрик или ремонт электроники',
-        lblInfo: 'Описание',
+        addTop: '+ Добавить объявление', formTitle: 'Новое объявление', lblType: 'Раздел',
+        optFirma: 'Вакансии компаний', optMajstor: 'Услуги (ищу / предлагаю)',
+        lblCompany: 'Название компании', phCompany: 'напр. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail для резюме (необязательно)', phCvEmail: 'напр. hr@company.me',
+        btnSendCv: 'Отправить резюме', cvSubject: 'Отклик на вакансию',
+        lblServiceMode: 'Тип услуги', optTrazim: 'Ищу услугу', optNudim: 'Предлагаю услугу',
+        lblTrade: 'Специальность / услуга', lblCity: 'Город (муниципалитет)', lblTitle: 'Заголовок объявления',
+        phTitle: 'напр. Электрик или ремонт электроники', lblInfo: 'Описание',
         phInfo: 'Смена, условия, e-mail...',
-        lblContact: 'Телефон / Viber / WhatsApp / Telegram',
-        phContact: 'напр. +382 67 123 456',
-        publish: 'Отправить объявление',
-        cancel: 'Отмена',
-        tabSve: 'Все объявления',
-        tabFirma: 'Вакансии',
-        tabMajstor: 'Услуги',
+        lblContact: 'Телефон / Viber / WhatsApp / Telegram', phContact: 'напр. +382 67 123 456',
+        publish: 'Отправить объявление', cancel: 'Отмена',
+        tabSve: 'Все объявления', tabFirma: 'Вакансии', tabMajstor: 'Услуги',
+        phSearch: 'Поиск: профессия, компания, сервис...',
         allCities: 'Все города (Черногория)',
-        empty: 'Нет одобренных объявлений для выбранного города и раздела.',
-        badgeFirma: 'Вакансия',
-        badgeMajstor: 'Услуга',
+        empty: 'Нет одобренных объявлений по выбранным параметрам.',
+        badgeFirma: 'Вакансия', badgeMajstor: 'Услуга',
         adSent: 'Объявление отправлено на проверку. Оно появится после одобрения.',
         adErr: 'Ошибка при отправке объявления.',
-        msgTitle: 'Сообщения, вопросы и предложения',
-        msgNote: 'Сообщения сохраняются в Supabase.',
-        lblAuthor: 'Имя или ник',
-        phAuthor: 'напр. Алексей',
-        lblMsg: 'Сообщение',
-        phMsg: 'Вопрос, предложение или поправка...',
-        btnSendMsg: 'Отправить сообщение',
-        msgSent: 'Сообщение отправлено.',
-        msgErr: 'Ошибка при отправке сообщения.',
-        msgsHeading: 'Отправленные на этом устройстве',
-        prefixCompany: 'Компания',
-        prefixContact: 'Телефон / Viber / WhatsApp / Telegram'
+        msgTitle: 'Сообщения, вопросы и предложения', msgNote: 'Сообщения сохраняются в Supabase.',
+        lblAuthor: 'Имя или ник', phAuthor: 'напр. Алексей',
+        lblMsg: 'Сообщение', phMsg: 'Вопрос, предложение или поправка...',
+        btnSendMsg: 'Отправить сообщение', msgSent: 'Сообщение отправлено.',
+        msgErr: 'Ошибка при отправке сообщения.', msgsHeading: 'Отправленные на этом устройстве',
+        prefixCompany: 'Компания', prefixContact: 'Телефон / Viber / WhatsApp / Telegram'
       },
       uk: {
         desc: 'Місцева платформа вакансій, компаній і майстрів у Чорногорії — відкрита й для іноземців.',
-        addTop: '+ Додати оголошення',
-        formTitle: 'Нове оголошення',
-        lblType: 'Розділ',
-        optFirma: 'Вакансії компаній',
-        optMajstor: 'Послуги (шукаю / пропоную)',
-        lblCompany: 'Назва компанії',
-        phCompany: 'напр. Elektro Mont d.o.o.',
-        lblCvEmail: 'E-mail для резюме (необов’язково)',
-        phCvEmail: 'напр. hr@company.me',
-        btnSendCv: 'Надіслати резюме',
-        cvSubject: 'Відгук на вакансію',
-        lblServiceMode: 'Тип послуги',
-        optTrazim: 'Шукаю послугу',
-        optNudim: 'Пропоную послугу',
-        lblTrade: 'Фах / послуга',
-        lblCity: 'Місто (муніципалітет)',
-        lblTitle: 'Заголовок оголошення',
-        phTitle: 'напр. Електрик або ремонт електроніки',
-        lblInfo: 'Опис',
+        addTop: '+ Додати оголошення', formTitle: 'Нове оголошення', lblType: 'Розділ',
+        optFirma: 'Вакансії компаній', optMajstor: 'Послуги (шукаю / пропоную)',
+        lblCompany: 'Назва компанії', phCompany: 'напр. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail для резюме (необов’язково)', phCvEmail: 'напр. hr@company.me',
+        btnSendCv: 'Надіслати резюме', cvSubject: 'Відгук на вакансію',
+        lblServiceMode: 'Тип послуги', optTrazim: 'Шукаю послугу', optNudim: 'Пропоную послугу',
+        lblTrade: 'Фах / послуга', lblCity: 'Місто (муніципалітет)', lblTitle: 'Заголовок оголошення',
+        phTitle: 'напр. Електрик або ремонт електроніки', lblInfo: 'Опис',
         phInfo: 'Зміна, умови, e-mail...',
-        lblContact: 'Телефон / Viber / WhatsApp / Telegram',
-        phContact: 'напр. +382 67 123 456',
-        publish: 'Надіслати оголошення',
-        cancel: 'Скасувати',
-        tabSve: 'Усі оголошення',
-        tabFirma: 'Вакансії',
-        tabMajstor: 'Послуги',
+        lblContact: 'Телефон / Viber / WhatsApp / Telegram', phContact: 'напр. +382 67 123 456',
+        publish: 'Надіслати оголошення', cancel: 'Скасувати',
+        tabSve: 'Усі оголошення', tabFirma: 'Вакансії', tabMajstor: 'Послуги',
+        phSearch: 'Пошук: професія, компанія, сервіс...',
         allCities: 'Усі міста (Чорногорія)',
-        empty: 'Немає схвалених оголошень для вибраного міста й розділу.',
-        badgeFirma: 'Вакансія',
-        badgeMajstor: 'Послуга',
-        adSent: 'Оголошення надіслано на перевірку.',
-        adErr: 'Помилка під час надсилання оголошення.',
-        msgTitle: 'Повідомлення, запитання та пропозиції',
-        msgNote: 'Повідомлення зберігаються в Supabase.',
-        lblAuthor: 'Ім’я або нік',
-        phAuthor: 'напр. Олексій',
-        lblMsg: 'Повідомлення',
-        phMsg: 'Запитання, пропозиція або уточнення...',
-        btnSendMsg: 'Надіслати повідомлення',
-        msgSent: 'Повідомлення надіслано.',
-        msgErr: 'Помилка під час надсилання повідомлення.',
-        msgsHeading: 'Надіслані на цьому пристрої',
-        prefixCompany: 'Компанія',
-        prefixContact: 'Телефон / Viber / WhatsApp / Telegram'
+        empty: 'Немає схвалених оголошень за вибраними критеріями.',
+        badgeFirma: 'Вакансія', badgeMajstor: 'Послуга',
+        adSent: 'Оголошення надіслано на перевірку.', adErr: 'Помилка під час надсилання оголошення.',
+        msgTitle: 'Повідомлення, запитання та пропозиції', msgNote: 'Повідомлення зберігаються в Supabase.',
+        lblAuthor: 'Ім’я або нік', phAuthor: 'напр. Олексій',
+        lblMsg: 'Повідомлення', phMsg: 'Запитання, пропозиція або уточнення...',
+        btnSendMsg: 'Надіслати повідомлення', msgSent: 'Повідомлення надіслано.',
+        msgErr: 'Помилка під час надсилання повідомлення.', msgsHeading: 'Надіслані на цьому пристрої',
+        prefixCompany: 'Компанія', prefixContact: 'Телефон / Viber / WhatsApp / Telegram'
       },
       tr: {
         desc: 'Karadağ’da iş, firma ve usta ilanları — yabancılara da açık yerel platform.',
-        addTop: '+ İlan ekle',
-        formTitle: 'Yeni ilan',
-        lblType: 'Kategori',
-        optFirma: 'Firma ilanları',
-        optMajstor: 'Hizmet ilanları (arıyorum / veriyorum)',
-        lblCompany: 'Firma adı',
-        phCompany: 'ör. Elektro Mont d.o.o.',
-        lblCvEmail: 'CV için e-posta (isteğe bağlı)',
-        phCvEmail: 'ör. ik@firma.me',
-        btnSendCv: 'CV Gönder / Başvur',
-        cvSubject: 'İş başvurusu',
-        lblServiceMode: 'Hizmet türü',
-        optTrazim: 'Hizmet arıyorum',
-        optNudim: 'Hizmet veriyorum',
-        lblTrade: 'Meslek / hizmet',
-        lblCity: 'Şehir (belediye)',
-        lblTitle: 'İlan başlığı',
-        phTitle: 'ör. Bakım Elektrikçisi',
-        lblInfo: 'Açıklama',
+        addTop: '+ İlan ekle', formTitle: 'Yeni ilan', lblType: 'Kategori',
+        optFirma: 'Firma ilanları', optMajstor: 'Hizmet ilanları (arıyorum / veriyorum)',
+        lblCompany: 'Firma adı', phCompany: 'ör. Elektro Mont d.o.o.',
+        lblCvEmail: 'CV için e-posta (isteğe bağlı)', phCvEmail: 'ör. ik@firma.me',
+        btnSendCv: 'CV Gönder / Başvur', cvSubject: 'İş başvurusu',
+        lblServiceMode: 'Hizmet türü', optTrazim: 'Hizmet arıyorum', optNudim: 'Hizmet veriyorum',
+        lblTrade: 'Meslek / hizmet', lblCity: 'Şehir (belediye)', lblTitle: 'İlan başlığı',
+        phTitle: 'ör. Bakım Elektrikçisi', lblInfo: 'Açıklama',
         phInfo: 'Vardiya, şartlar, e-posta...',
-        lblContact: 'Telefon / Viber / WhatsApp / Telegram',
-        phContact: 'ör. +382 67 123 456',
-        publish: 'İlanı gönder',
-        cancel: 'İptal',
-        tabSve: 'Tüm ilanlar',
-        tabFirma: 'Firma ilanları',
-        tabMajstor: 'Hizmet ilanları',
+        lblContact: 'Telefon / Viber / WhatsApp / Telegram', phContact: 'ör. +382 67 123 456',
+        publish: 'İlanı gönder', cancel: 'İptal',
+        tabSve: 'Tüm ilanlar', tabFirma: 'Firma ilanları', tabMajstor: 'Hizmet ilanları',
+        phSearch: 'Ara: meslek, firma adı, servis...',
         allCities: 'Tüm şehirler (Karadağ)',
-        empty: 'Seçilen şehir ve kategori için onaylı ilan yok.',
-        badgeFirma: 'Firma ilanı',
-        badgeMajstor: 'Hizmet ilanı',
-        adSent: 'İlan onaya gönderildi.',
-        adErr: 'İlan gönderilirken hata oluştu.',
-        msgTitle: 'Mesajlar, sorular ve öneriler',
-        msgNote: 'Mesajlar Supabase veritabanına gider.',
-        lblAuthor: 'Ad veya takma ad',
-        phAuthor: 'ör. Emre',
-        lblMsg: 'Mesaj veya öneri',
-        phMsg: 'Soru, şehir önerisi veya düzeltme yazın...',
-        btnSendMsg: 'Mesaj gönder',
-        msgSent: 'Mesaj gönderildi.',
-        msgErr: 'Mesaj gönderilirken hata oluştu.',
-        msgsHeading: 'Bu cihazda gönderilenler',
-        prefixCompany: 'Firma',
-        prefixContact: 'Telefon / Viber / WhatsApp / Telegram'
+        empty: 'Seçilen kriterlere uygun onaylı ilan yok.',
+        badgeFirma: 'Firma ilanı', badgeMajstor: 'Hizmet ilanı',
+        adSent: 'İlan onaya gönderildi.', adErr: 'İlan gönderilirken hata oluştu.',
+        msgTitle: 'Mesajlar, sorular ve öneriler', msgNote: 'Mesajlar Supabase veritabanına gider.',
+        lblAuthor: 'Ad veya takma ad', phAuthor: 'ör. Emre',
+        lblMsg: 'Mesaj veya öneri', phMsg: 'Soru, şehir önerisi veya düzeltme yazın...',
+        btnSendMsg: 'Mesaj gönder', msgSent: 'Mesaj gönderildi.',
+        msgErr: 'Mesaj gönderilirken hata oluştu.', msgsHeading: 'Bu cihazda gönderilenler',
+        prefixCompany: 'Firma', prefixContact: 'Telefon / Viber / WhatsApp / Telegram'
       }
     };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
+
+    const norm = (s) => String(s ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
 
     const readJson = (k, fb) => {
       try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : fb; }
@@ -632,6 +530,7 @@
     let lang = VALID_LANGS.includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : 'cg';
     let typeFilter = 'sve';
     let cityFilter = 'svi';
+    let searchQuery = '';
     let ads = [];
     let msgs = readJson(MSG_KEY, []);
 
@@ -689,6 +588,7 @@
         msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
       };
       Object.entries(map).forEach(([id, txt]) => { if (byId(id)) byId(id).textContent = txt; });
+      if (byId('searchInput')) byId('searchInput').placeholder = t.phSearch;
       if (byId('adCompany')) byId('adCompany').placeholder = t.phCompany;
       if (byId('adCvEmail')) byId('adCvEmail').placeholder = t.phCvEmail;
       if (byId('adTitle')) byId('adTitle').placeholder = t.phTitle;
@@ -711,10 +611,15 @@
       const list = byId('list');
       if (!list) return;
       const t = I18N[lang] || I18N.cg;
-      const rows = ads.filter((a) =>
-        (typeFilter === 'sve' || a.type === typeFilter) &&
-        (cityFilter === 'svi' || a.city === cityFilter)
-      );
+      const needle = norm(searchQuery).trim();
+
+      const rows = ads.filter((a) => {
+        const matchesType = typeFilter === 'sve' || a.type === typeFilter;
+        const matchesCity = cityFilter === 'svi' || a.city === cityFilter;
+        const matchesSearch = !needle || norm(`${a.title} ${a.info} ${a.city} ${a.type}`).includes(needle);
+        return matchesType && matchesCity && matchesSearch;
+      });
+
       if (!rows.length) {
         list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
         return;
@@ -773,6 +678,13 @@
       renderAds();
     };
     window.setCity = (c) => { cityFilter = c; renderAds(); };
+    window.setSearch = (v) => { searchQuery = v || ''; renderAds(); };
+    window.focusSearch = () => { const inp = byId('searchInput'); if (inp) { inp.focus(); renderAds(); } };
+    window.clearSearch = () => {
+      searchQuery = '';
+      if (byId('searchInput')) byId('searchInput').value = '';
+      renderAds();
+    };
 
     window.addAd = async (e) => {
       e.preventDefault();
