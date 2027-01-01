@@ -174,23 +174,51 @@
       <form onsubmit="addAd(event)">
         <div class="field">
           <label id="lblType" for="adType">Rubrika</label>
-          <select id="adType">
+          <select id="adType" onchange="updateFormFields()">
             <option id="optFirma" value="firma">Firme oglasi (traže radnika)</option>
-            <option id="optMajstor" value="majstor">Usluge oglasi (nude uslugu)</option>
+            <option id="optMajstor" value="majstor">Usluge oglasi (tražim / nudim)</option>
           </select>
         </div>
+
+        <div id="companyField" class="field">
+          <label id="lblCompany" for="adCompany">Naziv firme</label>
+          <input id="adCompany" placeholder="npr. Elektro Mont d.o.o." />
+        </div>
+
+        <div id="serviceFields" style="display:none;">
+          <div class="field">
+            <label id="lblServiceMode" for="adServiceMode">Vrsta usluge</label>
+            <select id="adServiceMode">
+              <option id="optTrazim" value="trazim">Tražim uslugu</option>
+              <option id="optNudim" value="nudim">Nudim uslugu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="lblTrade" for="adTrade">Zanimanje / usluga</label>
+            <select id="adTrade"></select>
+          </div>
+        </div>
+
         <div class="field">
           <label id="lblCity" for="adCity">Grad (opština)</label>
           <select id="adCity"></select>
         </div>
+
         <div class="field">
           <label id="lblTitle" for="adTitle">Naslov oglasa</label>
           <input id="adTitle" placeholder="npr. Električar održavanja ili Servis elektronike" required />
         </div>
+
         <div class="field">
-          <label id="lblInfo" for="adInfo">Opis i način kontakta (bez ličnog broja na sajtu)</label>
-          <textarea id="adInfo" rows="3" placeholder="Smjena, dogovor, e-mail, WhatsApp ili poruka..." required></textarea>
+          <label id="lblInfo" for="adInfo">Opis</label>
+          <textarea id="adInfo" rows="3" placeholder="Smjena, dogovor, e-mail, opis posla..." required></textarea>
         </div>
+
+        <div id="contactField" class="field" style="display:none;">
+          <label id="lblContact" for="adContact">Lični kontakt i broj telefona</label>
+          <input id="adContact" placeholder="npr. Marko, 067 123 456" />
+        </div>
+
         <div class="row">
           <button id="btnPublish" class="primary" type="submit">Pošalji oglas</button>
           <button id="btnCancel" type="button" onclick="toggleForm()">Otkaži</button>
@@ -245,6 +273,79 @@
       'Tivat', 'Tuzi', 'Ulcinj', 'Zeta', 'Žabljak'
     ];
 
+    const TRADES = {
+      cg: [
+        'Električar',
+        'Vodoinstalater',
+        'Bravar',
+        'Auto električar',
+        'Servis bijele tehnike i kućnih uređaja',
+        'Zidar',
+        'Moler',
+        'Klima servis',
+        'Keramičar',
+        'Parketar',
+        'Stolar',
+        'Ostalo'
+      ],
+      en: [
+        'Electrician',
+        'Plumber',
+        'Locksmith / Metalworker',
+        'Auto Electrician',
+        'Appliance Repair',
+        'Mason / Bricklayer',
+        'Painter',
+        'AC / HVAC Service',
+        'Tiler',
+        'Parquet Installer',
+        'Carpenter',
+        'Other'
+      ],
+      ru: [
+        'Электрик',
+        'Сантехник',
+        'Слесарь / сварщик',
+        'Автоэлектрик',
+        'Ремонт бытовой техники',
+        'Каменщик',
+        'Маляр',
+        'Сервис кондиционеров',
+        'Плиточник',
+        'Паркетчик',
+        'Столяр',
+        'Другое'
+      ],
+      uk: [
+        'Електрик',
+        'Сантехнік',
+        'Слюсар / зварювальник',
+        'Автоелектрик',
+        'Ремонт побутової техніки',
+        'Муляр',
+        'Маляр',
+        'Сервіс кондиціонерів',
+        'Плиточник',
+        'Паркетник',
+        'Столяр',
+        'Інше'
+      ],
+      tr: [
+        'Elektrikçi',
+        'Tesisatçı',
+        'Çilingir / Demirci',
+        'Oto Elektrikçi',
+        'Beyaz Eşya Servisi',
+        'Duvarcı',
+        'Boyacı',
+        'Klima Servisi',
+        'Fayansçı',
+        'Parkeci',
+        'Marangoz',
+        'Diğer'
+      ]
+    };
+
     const I18N = {
       cg: {
         desc: 'Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.',
@@ -252,12 +353,20 @@
         formTitle: 'Novi oglas',
         lblType: 'Rubrika',
         optFirma: 'Firme oglasi (traže radnika)',
-        optMajstor: 'Usluge oglasi (nude uslugu)',
+        optMajstor: 'Usluge oglasi (tražim / nudim)',
+        lblCompany: 'Naziv firme',
+        phCompany: 'npr. Elektro Mont d.o.o.',
+        lblServiceMode: 'Vrsta usluge',
+        optTrazim: 'Tražim uslugu',
+        optNudim: 'Nudim uslugu',
+        lblTrade: 'Zanimanje / usluga',
         lblCity: 'Grad (opština)',
         lblTitle: 'Naslov oglasa',
         phTitle: 'npr. Električar održavanja ili Servis elektronike',
-        lblInfo: 'Opis i način kontakta (bez ličnog broja na sajtu)',
-        phInfo: 'Smjena, dogovor, e-mail, WhatsApp ili poruka...',
+        lblInfo: 'Opis',
+        phInfo: 'Smjena, dogovor, e-mail, opis posla...',
+        lblContact: 'Lični kontakt i broj telefona',
+        phContact: 'npr. Marko, 067 123 456',
         publish: 'Pošalji oglas',
         cancel: 'Otkaži',
         tabSve: 'Svi oglasi',
@@ -278,7 +387,9 @@
         btnSendMsg: 'Pošalji poruku',
         msgSent: 'Poruka je poslata u bazu.',
         msgErr: 'Greška pri slanju poruke.',
-        msgsHeading: 'Poslate na ovom uređaju'
+        msgsHeading: 'Poslate na ovom uređaju',
+        prefixCompany: 'Firma',
+        prefixContact: 'Kontakt'
       },
       en: {
         desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
@@ -286,12 +397,20 @@
         formTitle: 'New listing',
         lblType: 'Category',
         optFirma: 'Company ads (hiring)',
-        optMajstor: 'Service ads (offering work)',
+        optMajstor: 'Service ads (seeking / offering)',
+        lblCompany: 'Company name',
+        phCompany: 'e.g. Elektro Mont d.o.o.',
+        lblServiceMode: 'Service type',
+        optTrazim: 'Looking for service',
+        optNudim: 'Offering service',
+        lblTrade: 'Trade / service',
         lblCity: 'City (municipality)',
         lblTitle: 'Listing title',
         phTitle: 'e.g. Maintenance Electrician or PLC Repair',
-        lblInfo: 'Details & contact method',
-        phInfo: 'Shift, terms, email, WhatsApp, or note...',
+        lblInfo: 'Description',
+        phInfo: 'Shift, terms, email, job details...',
+        lblContact: 'Personal contact & phone number',
+        phContact: 'e.g. Alex, +382 67 123 456',
         publish: 'Submit listing',
         cancel: 'Cancel',
         tabSve: 'All ads',
@@ -312,7 +431,9 @@
         btnSendMsg: 'Send message',
         msgSent: 'Message sent to database.',
         msgErr: 'Error sending message.',
-        msgsHeading: 'Sent on this device'
+        msgsHeading: 'Sent on this device',
+        prefixCompany: 'Company',
+        prefixContact: 'Contact'
       },
       ru: {
         desc: 'Местная площадка вакансий, компаний и мастеров в Черногории — открыта и для иностранцев.',
@@ -320,12 +441,20 @@
         formTitle: 'Новое объявление',
         lblType: 'Раздел',
         optFirma: 'Вакансии компаний',
-        optMajstor: 'Услуги мастеров',
+        optMajstor: 'Услуги (ищу / предлагаю)',
+        lblCompany: 'Название компании',
+        phCompany: 'напр. Elektro Mont d.o.o.',
+        lblServiceMode: 'Тип услуги',
+        optTrazim: 'Ищу услугу',
+        optNudim: 'Предлагаю услугу',
+        lblTrade: 'Специальность / услуга',
         lblCity: 'Город (муниципалитет)',
         lblTitle: 'Заголовок объявления',
         phTitle: 'напр. Электрик или ремонт электроники',
-        lblInfo: 'Описание и способ связи',
-        phInfo: 'Смена, условия, e-mail, WhatsApp...',
+        lblInfo: 'Описание',
+        phInfo: 'Смена, условия, e-mail...',
+        lblContact: 'Личный контакт и телефон',
+        phContact: 'напр. Алексей, +382 67 123 456',
         publish: 'Отправить объявление',
         cancel: 'Отмена',
         tabSve: 'Все объявления',
@@ -346,7 +475,9 @@
         btnSendMsg: 'Отправить сообщение',
         msgSent: 'Сообщение отправлено.',
         msgErr: 'Ошибка при отправке сообщения.',
-        msgsHeading: 'Отправленные на этом устройстве'
+        msgsHeading: 'Отправленные на этом устройстве',
+        prefixCompany: 'Компания',
+        prefixContact: 'Контакт'
       },
       uk: {
         desc: 'Місцева платформа вакансій, компаній і майстрів у Чорногорії — відкрита й для іноземців.',
@@ -354,12 +485,20 @@
         formTitle: 'Нове оголошення',
         lblType: 'Розділ',
         optFirma: 'Вакансії компаній',
-        optMajstor: 'Послуги майстрів',
+        optMajstor: 'Послуги (шукаю / пропоную)',
+        lblCompany: 'Назва компанії',
+        phCompany: 'напр. Elektro Mont d.o.o.',
+        lblServiceMode: 'Тип послуги',
+        optTrazim: 'Шукаю послугу',
+        optNudim: 'Пропоную послугу',
+        lblTrade: 'Фах / послуга',
         lblCity: 'Місто (муніципалітет)',
         lblTitle: 'Заголовок оголошення',
         phTitle: 'напр. Електрик або ремонт електроніки',
-        lblInfo: 'Опис і спосіб зв’язку',
-        phInfo: 'Зміна, умови, e-mail, WhatsApp...',
+        lblInfo: 'Опис',
+        phInfo: 'Зміна, умови, e-mail...',
+        lblContact: 'Особистий контакт і телефон',
+        phContact: 'напр. Олексій, +382 67 123 456',
         publish: 'Надіслати оголошення',
         cancel: 'Скасувати',
         tabSve: 'Усі оголошення',
@@ -380,7 +519,9 @@
         btnSendMsg: 'Надіслати повідомлення',
         msgSent: 'Повідомлення надіслано.',
         msgErr: 'Помилка під час надсилання повідомлення.',
-        msgsHeading: 'Надіслані на цьому пристрої'
+        msgsHeading: 'Надіслані на цьому пристрої',
+        prefixCompany: 'Компанія',
+        prefixContact: 'Контакт'
       },
       tr: {
         desc: 'Karadağ’da iş, firma ve usta ilanları — yabancılara da açık yerel platform.',
@@ -388,12 +529,20 @@
         formTitle: 'Yeni ilan',
         lblType: 'Kategori',
         optFirma: 'Firma ilanları',
-        optMajstor: 'Hizmet ilanları',
+        optMajstor: 'Hizmet ilanları (arıyorum / veriyorum)',
+        lblCompany: 'Firma adı',
+        phCompany: 'ör. Elektro Mont d.o.o.',
+        lblServiceMode: 'Hizmet türü',
+        optTrazim: 'Hizmet arıyorum',
+        optNudim: 'Hizmet veriyorum',
+        lblTrade: 'Meslek / hizmet',
         lblCity: 'Şehir (belediye)',
         lblTitle: 'İlan başlığı',
         phTitle: 'ör. Bakım Elektrikçisi',
-        lblInfo: 'Detaylar ve iletişim',
-        phInfo: 'Vardiya, şartlar, e-posta, WhatsApp...',
+        lblInfo: 'Açıklama',
+        phInfo: 'Vardiya, şartlar, e-posta...',
+        lblContact: 'Kişisel iletişim ve telefon',
+        phContact: 'ör. Emre, +382 67 123 456',
         publish: 'İlanı gönder',
         cancel: 'İptal',
         tabSve: 'Tüm ilanlar',
@@ -414,7 +563,9 @@
         btnSendMsg: 'Mesaj gönder',
         msgSent: 'Mesaj gönderildi.',
         msgErr: 'Mesaj gönderilirken hata oluştu.',
-        msgsHeading: 'Bu cihazda gönderilenler'
+        msgsHeading: 'Bu cihazda gönderilenler',
+        prefixCompany: 'Firma',
+        prefixContact: 'İletişim'
       }
     };
 
@@ -462,18 +613,41 @@
       }
     }
 
+    function fillTrades() {
+      const sel = byId('adTrade');
+      if (!sel) return;
+      const list = TRADES[lang] || TRADES.cg;
+      const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+      sel.innerHTML = list.map((tr) => `<option value="${esc(tr)}">${esc(tr)}</option>`).join('');
+      sel.selectedIndex = Math.min(prevIdx, list.length - 1);
+    }
+
+    window.updateFormFields = () => {
+      const isFirma = byId('adType').value === 'firma';
+      byId('companyField').style.display = isFirma ? 'block' : 'none';
+      byId('serviceFields').style.display = isFirma ? 'none' : 'block';
+      byId('contactField').style.display = isFirma ? 'none' : 'block';
+
+      byId('adCompany').required = isFirma;
+      byId('adContact').required = !isFirma;
+    };
+
     function applyTexts() {
       const t = I18N[lang] || I18N.cg;
       const map = {
         siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
-        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity,
-        lblTitle: t.lblTitle, lblInfo: t.lblInfo, btnPublish: t.publish, btnCancel: t.cancel,
+        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCompany: t.lblCompany,
+        lblServiceMode: t.lblServiceMode, optTrazim: t.optTrazim, optNudim: t.optNudim,
+        lblTrade: t.lblTrade, lblCity: t.lblCity, lblTitle: t.lblTitle, lblInfo: t.lblInfo,
+        lblContact: t.lblContact, btnPublish: t.publish, btnCancel: t.cancel,
         tabSve: t.tabSve, tabFirma: t.tabFirma, tabMajstor: t.tabMajstor, msgTitle: t.msgTitle,
         msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
       };
       Object.entries(map).forEach(([id, txt]) => { if (byId(id)) byId(id).textContent = txt; });
+      if (byId('adCompany')) byId('adCompany').placeholder = t.phCompany;
       if (byId('adTitle')) byId('adTitle').placeholder = t.phTitle;
       if (byId('adInfo')) byId('adInfo').placeholder = t.phInfo;
+      if (byId('adContact')) byId('adContact').placeholder = t.phContact;
       if (byId('msgAuthor')) byId('msgAuthor').placeholder = t.phAuthor;
       if (byId('msgText')) byId('msgText').placeholder = t.phMsg;
       VALID_LANGS.forEach((code) => {
@@ -481,6 +655,8 @@
         if (btn) btn.classList.toggle('active', lang === code);
       });
       fillCities();
+      fillTrades();
+      window.updateFormFields();
       renderAds();
       renderMsgs();
     }
@@ -549,19 +725,40 @@
     window.addAd = async (e) => {
       e.preventDefault();
       const t = I18N[lang] || I18N.cg;
+      const adType = byId('adType').value;
+      const rawTitle = byId('adTitle').value.trim();
+      const rawInfo = byId('adInfo').value.trim();
+
+      let finalTitle = rawTitle;
+      let finalInfo = rawInfo;
+
+      if (adType === 'firma') {
+        const company = byId('adCompany').value.trim();
+        if (!company || !rawTitle || !rawInfo) return;
+        finalInfo = `${t.prefixCompany}: ${company}\n${rawInfo}`;
+      } else {
+        const mode = byId('adServiceMode').value === 'trazim' ? t.optTrazim : t.optNudim;
+        const trade = byId('adTrade').value;
+        const contact = byId('adContact').value.trim();
+        if (!rawTitle || !rawInfo || !contact) return;
+        finalTitle = `${mode} (${trade}) — ${rawTitle}`;
+        finalInfo = `${rawInfo}\n${t.prefixContact}: ${contact}`;
+      }
+
       const body = {
-        type: byId('adType').value,
+        type: adType,
         city: byId('adCity').value,
         lang: lang.toUpperCase(),
-        title: byId('adTitle').value.trim(),
-        info: byId('adInfo').value.trim(),
+        title: finalTitle,
+        info: finalInfo,
         status: 'pending'
       };
-      if (!body.title || !body.info) return;
+
       try {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/ads`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
         if (!r.ok) throw new Error(r.status);
         e.target.reset();
+        window.updateFormFields();
         window.toggleForm();
         alert(t.adSent);
       } catch {
