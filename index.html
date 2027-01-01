@@ -399,7 +399,8 @@
   <script>
   (() => {
     const SUPABASE_URL = 'https://uxoihodooftnrkmwnbkp.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_iuo49aaiHeinJ6dC';
+    // OBAVEZNO zamijeni sa legacy anon (JWT) ključem koji počinje sa "eyJ..."
+    const SUPABASE_KEY = 'ZAMIJENI_SA_ANON_JWT_KLJUCEM_EYJ...';
 
     const LANG_KEY = 'monteposao_lang_v1';
     const MSG_KEY = 'monteposao_msgs_v1';
@@ -783,9 +784,10 @@
       try {
         const q = `${SUPABASE_URL}/rest/v1/ads?select=*&status=eq.approved&order=created_at.desc`;
         const r = await fetch(q, { headers: sbHeaders(false) });
-        if (!r.ok) throw new Error(r.status);
+        if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
         ads = await r.json();
-      } catch {
+      } catch (err) {
+        console.error('loadAds:', err);
         ads = [];
       }
       renderAds();
@@ -861,13 +863,16 @@
 
       try {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/ads`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
-        if (!r.ok) throw new Error(r.status);
+        if (!r.ok) {
+          const txt = await r.text();
+          throw new Error(`HTTP ${r.status}: ${txt}`);
+        }
         e.target.reset();
         window.updateFormFields();
         window.toggleForm();
         alert(t.adSent);
-      } catch {
-        alert(t.adErr);
+      } catch (err) {
+        alert(`${t.adErr}\n${err?.message || err}`);
       }
     };
 
@@ -880,14 +885,14 @@
       const body = { author, text, lang: lang.toUpperCase() };
       try {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/messages`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
-        if (!r.ok) throw new Error(r.status);
+        if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
         msgs = [body, ...msgs];
         localStorage.setItem(MSG_KEY, JSON.stringify(msgs));
         e.target.reset();
         if (byId('msgStatus')) byId('msgStatus').textContent = t.msgSent;
         renderMsgs();
-      } catch {
-        if (byId('msgStatus')) byId('msgStatus').textContent = t.msgErr;
+      } catch (err) {
+        if (byId('msgStatus')) byId('msgStatus').textContent = `${t.msgErr} (${err?.message || err})`;
       }
     };
 
