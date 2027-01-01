@@ -3,15 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>MontePosao</title>
+  <title>MontePosao — Poslovi, firme i majstori u Crnoj Gori</title>
+  <meta name="description" content="Lokalna platforma za poslove, firme i majstore u Crnoj Gori — pretraga oglasa, prijava CV-a i usluge na jednom mjestu." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MontePosao — Poslovi, firme i majstori u Crnoj Gori" />
+  <meta property="og:description" content="Pronađi posao, firmu ili majstora u Crnoj Gori — otvorena i za strance." />
+  <meta property="og:locale" content="sr_ME" />
   <style>
     :root {
       --bg: #eef2f6;
-      --card: rgba(255, 255, 255, 0.95);
+      --card: rgba(255, 255, 255, 0.96);
       --ink: #0f172a;
       --muted: #475569;
       --accent: #0f766e;
       --accent-dark: #115e59;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
       --line: #cbd5e1;
     }
     * { box-sizing: border-box; }
@@ -152,36 +159,78 @@
       margin-bottom: 10px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
+    .card.featured {
+      border-color: #f59e0b;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.12);
+    }
     .card-top { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; font-weight: 500; }
     .badge.firma { background: #dbeafe; color: #1d4ed8; }
     .badge.majstor { background: #dcfce7; color: #15803d; }
+    .badge.featured { background: var(--gold-bg); color: var(--gold); font-weight: 700; }
     .card-title { margin: 0 0 6px; font-size: 18px; }
     .card-info { margin: 0; white-space: pre-wrap; color: #334155; }
-    .cv-btn {
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .cv-btn, .copy-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 10px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
+      text-decoration: none;
+      min-height: 34px;
     }
+    .cv-btn { background: var(--accent); color: #fff; }
     .cv-btn:hover { background: var(--accent-dark); }
-    .empty {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      background: var(--card);
+    .copy-btn { background: #f1f5f9; color: #0f172a; border: 1px solid var(--line); }
+    .not-found-box {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
       border-radius: 14px;
-      border: 1px dashed #cbd5e1;
+      padding: 18px;
+      text-align: center;
+      color: #78350f;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .not-found-box strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .plan {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .plan h3 { margin: 0 0 6px; font-size: 15px; }
+    .plan ul { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; }
+    .plan li { margin-bottom: 4px; }
+    .bank-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      font-size: 13px;
+      color: #0f172a;
     }
     .msg-item { border-top: 1px solid #e2e8f0; padding: 8px 0; font-size: 14px; }
     .msg-note { font-size: 13px; color: var(--muted); }
+    footer.legal-note {
+      margin: 16px 0 24px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -299,6 +348,32 @@
     <main id="list"></main>
 
     <section class="box" style="margin-top:18px;">
+      <h2 id="pricingTitle" style="margin:0 0 6px;font-size:18px;">Cjenovnik i uplate</h2>
+      <p id="pricingNote" class="msg-note">Oglasi se objavljuju nakon odobrenja moderatora. Produženja i istaknuti status aktiviraju se nakon potvrde uplate.</p>
+      <div class="pricing-grid">
+        <div class="plan">
+          <h3 id="planFirmaTitle">Firme (pravna lica)</h3>
+          <ul>
+            <li>30 dana — besplatno</li>
+            <li>+30 dana produženje — 5 €</li>
+            <li>60 dana (istaknuti oglas / vrh liste) — 10 €</li>
+          </ul>
+        </div>
+        <div class="plan">
+          <h3 id="planMajstorTitle">Usluge / fizička lica (majstori)</h3>
+          <ul>
+            <li>30 dana — besplatno</li>
+            <li>60 dana — 5 €</li>
+            <li>120 dana (istaknuti oglas / vrh liste) — 10 €</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bank-box" id="bankInfo">
+        <strong>Žiro račun za uplate (pravna i fizička lica):</strong> Upisuje se po aktivaciji računa (npr. <code>510-...</code>, primalac: <em>MontePosao</em>, svrha: <em>Oglas + naziv oglasa</em>).
+      </div>
+    </section>
+
+    <section class="box">
       <h2 id="msgTitle" style="margin:0 0 6px;font-size:18px;">Poruke, pitanja i sugestije</h2>
       <p id="msgNote" class="msg-note">Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).</p>
       <form onsubmit="sendMessage(event)">
@@ -315,6 +390,10 @@
       <div id="msgStatus" class="msg-note" style="margin-top:8px;"></div>
       <div id="msgList"></div>
     </section>
+
+    <footer class="legal-note" id="legalNote">
+      Napomena o odgovornosti: Korisnici sami snose punu ličnu i zakonsku odgovornost za tačnost oglasa, kontakt telefone, e-mail adrese i CV dokumenta koje šalju ili objavljuju. Platforma MontePosao služi isključivo za informativno povezivanje i ne garantuje istinitost podataka niti ishod zapošljavanja ili pružanja usluga.
+    </footer>
   </div>
 
   <script>
@@ -368,7 +447,8 @@
         optFirma: 'Firme oglasi (traže radnika)', optMajstor: 'Usluge oglasi (tražim / nudim)',
         lblCompany: 'Naziv firme', phCompany: 'npr. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail za prijem CV-a (opciono)', phCvEmail: 'npr. posao@firma.me',
-        btnSendCv: 'Pošalji CV / Prijavi se', cvSubject: 'Prijava na oglas',
+        btnSendCv: 'Pošalji CV / Prijavi se', btnCopyLink: 'Kopiraj link oglasa', copied: 'Link kopiran',
+        cvSubject: 'Prijava na oglas',
         lblServiceMode: 'Vrsta usluge', optTrazim: 'Tražim uslugu', optNudim: 'Nudim uslugu',
         lblTrade: 'Zanimanje / usluga', lblCity: 'Grad (opština)', lblTitle: 'Naslov oglasa',
         phTitle: 'npr. Električar održavanja ili Servis elektronike', lblInfo: 'Opis',
@@ -380,7 +460,10 @@
         phSearch: 'Traži zanimanje, firmu, servis ili oglas...',
         allCities: 'Svi gradovi (Crna Gora)',
         empty: 'Trenutno nema odobrenih oglasa za izabrane kriterijume.',
-        badgeFirma: 'Firme oglas', badgeMajstor: 'Usluge oglas',
+        notFoundTitle: 'Nema rezultata za traženi termin',
+        notFoundDesc: 'Za upisani pojam trenutno nema odobrenih oglasa u izabranoj rubrici ili gradu.',
+        btnResetSearch: 'Poništi pretragu',
+        badgeFirma: 'Firme oglas', badgeMajstor: 'Usluge oglas', badgeFeatured: 'Istaknuti oglas',
         adSent: 'Oglas je poslat na odobrenje. Pojaviće se čim ga odobriš u Supabase bazi.',
         adErr: 'Greška pri slanju oglasa. Provjeri ključ i RLS politike.',
         msgTitle: 'Poruke, pitanja i sugestije',
@@ -397,7 +480,8 @@
         optFirma: 'Company ads (hiring)', optMajstor: 'Service ads (seeking / offering)',
         lblCompany: 'Company name', phCompany: 'e.g. Elektro Mont d.o.o.',
         lblCvEmail: 'Email for receiving CVs (optional)', phCvEmail: 'e.g. jobs@company.me',
-        btnSendCv: 'Send CV / Apply', cvSubject: 'Job application',
+        btnSendCv: 'Send CV / Apply', btnCopyLink: 'Copy ad link', copied: 'Link copied',
+        cvSubject: 'Job application',
         lblServiceMode: 'Service type', optTrazim: 'Looking for service', optNudim: 'Offering service',
         lblTrade: 'Trade / service', lblCity: 'City (municipality)', lblTitle: 'Listing title',
         phTitle: 'e.g. Maintenance Electrician or PLC Repair', lblInfo: 'Description',
@@ -409,7 +493,10 @@
         phSearch: 'Search trade, company, service, or ad...',
         allCities: 'All cities (Montenegro)',
         empty: 'No approved listings match the current filters.',
-        badgeFirma: 'Company ad', badgeMajstor: 'Service ad',
+        notFoundTitle: 'No results for this search term',
+        notFoundDesc: 'There are currently no approved listings matching your query.',
+        btnResetSearch: 'Clear search',
+        badgeFirma: 'Company ad', badgeMajstor: 'Service ad', badgeFeatured: 'Featured ad',
         adSent: 'Listing submitted for approval. It will appear once approved in Supabase.',
         adErr: 'Error submitting listing. Check key and RLS policies.',
         msgTitle: 'Messages, questions & suggestions',
@@ -426,7 +513,8 @@
         optFirma: 'Вакансии компаний', optMajstor: 'Услуги (ищу / предлагаю)',
         lblCompany: 'Название компании', phCompany: 'напр. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail для резюме (необязательно)', phCvEmail: 'напр. hr@company.me',
-        btnSendCv: 'Отправить резюме', cvSubject: 'Отклик на вакансию',
+        btnSendCv: 'Отправить резюме', btnCopyLink: 'Копировать ссылку', copied: 'Скопировано',
+        cvSubject: 'Отклик на вакансию',
         lblServiceMode: 'Тип услуги', optTrazim: 'Ищу услугу', optNudim: 'Предлагаю услугу',
         lblTrade: 'Специальность / услуга', lblCity: 'Город (муниципалитет)', lblTitle: 'Заголовок объявления',
         phTitle: 'напр. Электрик или ремонт электроники', lblInfo: 'Описание',
@@ -437,7 +525,10 @@
         phSearch: 'Поиск: профессия, компания, сервис...',
         allCities: 'Все города (Черногория)',
         empty: 'Нет одобренных объявлений по выбранным параметрам.',
-        badgeFirma: 'Вакансия', badgeMajstor: 'Услуга',
+        notFoundTitle: 'Ничего не найдено',
+        notFoundDesc: 'По этому запросу пока нет одобренных объявлений.',
+        btnResetSearch: 'Сбросить поиск',
+        badgeFirma: 'Вакансия', badgeMajstor: 'Услуга', badgeFeatured: 'Рекомендуемое',
         adSent: 'Объявление отправлено на проверку. Оно появится после одобрения.',
         adErr: 'Ошибка при отправке объявления.',
         msgTitle: 'Сообщения, вопросы и предложения', msgNote: 'Сообщения сохраняются в Supabase.',
@@ -453,7 +544,8 @@
         optFirma: 'Вакансії компаній', optMajstor: 'Послуги (шукаю / пропоную)',
         lblCompany: 'Назва компанії', phCompany: 'напр. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail для резюме (необов’язково)', phCvEmail: 'напр. hr@company.me',
-        btnSendCv: 'Надіслати резюме', cvSubject: 'Відгук на вакансію',
+        btnSendCv: 'Надіслати резюме', btnCopyLink: 'Копіювати посилання', copied: 'Скопійовано',
+        cvSubject: 'Відгук на вакансію',
         lblServiceMode: 'Тип послуги', optTrazim: 'Шукаю послугу', optNudim: 'Пропоную послугу',
         lblTrade: 'Фах / послуга', lblCity: 'Місто (муніципалітет)', lblTitle: 'Заголовок оголошення',
         phTitle: 'напр. Електрик або ремонт електроніки', lblInfo: 'Опис',
@@ -464,7 +556,10 @@
         phSearch: 'Пошук: професія, компанія, сервіс...',
         allCities: 'Усі міста (Чорногорія)',
         empty: 'Немає схвалених оголошень за вибраними критеріями.',
-        badgeFirma: 'Вакансія', badgeMajstor: 'Послуга',
+        notFoundTitle: 'Нічого не знайдено',
+        notFoundDesc: 'За цим запитом наразі немає схвалених оголошень.',
+        btnResetSearch: 'Очистити пошук',
+        badgeFirma: 'Вакансія', badgeMajstor: 'Послуга', badgeFeatured: 'Виділене',
         adSent: 'Оголошення надіслано на перевірку.', adErr: 'Помилка під час надсилання оголошення.',
         msgTitle: 'Повідомлення, запитання та пропозиції', msgNote: 'Повідомлення зберігаються в Supabase.',
         lblAuthor: 'Ім’я або нік', phAuthor: 'напр. Олексій',
@@ -479,7 +574,8 @@
         optFirma: 'Firma ilanları', optMajstor: 'Hizmet ilanları (arıyorum / veriyorum)',
         lblCompany: 'Firma adı', phCompany: 'ör. Elektro Mont d.o.o.',
         lblCvEmail: 'CV için e-posta (isteğe bağlı)', phCvEmail: 'ör. ik@firma.me',
-        btnSendCv: 'CV Gönder / Başvur', cvSubject: 'İş başvurusu',
+        btnSendCv: 'CV Gönder / Başvur', btnCopyLink: 'İlan linkini kopyala', copied: 'Kopyalandı',
+        cvSubject: 'İş başvurusu',
         lblServiceMode: 'Hizmet türü', optTrazim: 'Hizmet arıyorum', optNudim: 'Hizmet veriyorum',
         lblTrade: 'Meslek / hizmet', lblCity: 'Şehir (belediye)', lblTitle: 'İlan başlığı',
         phTitle: 'ör. Bakım Elektrikçisi', lblInfo: 'Açıklama',
@@ -490,7 +586,10 @@
         phSearch: 'Ara: meslek, firma adı, servis...',
         allCities: 'Tüm şehirler (Karadağ)',
         empty: 'Seçilen kriterlere uygun onaylı ilan yok.',
-        badgeFirma: 'Firma ilanı', badgeMajstor: 'Hizmet ilanı',
+        notFoundTitle: 'Arama sonucu bulunamadı',
+        notFoundDesc: 'Bu terim için onaylı ilan bulunmuyor.',
+        btnResetSearch: 'Aramayı temizle',
+        badgeFirma: 'Firma ilanı', badgeMajstor: 'Hizmet ilanı', badgeFeatured: 'Öne çıkan',
         adSent: 'İlan onaya gönderildi.', adErr: 'İlan gönderilirken hata oluştu.',
         msgTitle: 'Mesajlar, sorular ve öneriler', msgNote: 'Mesajlar Supabase veritabanına gider.',
         lblAuthor: 'Ad veya takma ad', phAuthor: 'ör. Emre',
@@ -541,6 +640,12 @@
       return m ? m[1].trim() : '';
     }
 
+    function isNotExpired(ad) {
+      if (!ad || !ad.expires_at) return true;
+      const exp = Date.parse(ad.expires_at);
+      return Number.isNaN(exp) ? true : exp > Date.now();
+    }
+
     function fillCities() {
       const t = I18N[lang] || I18N.cg;
       const selFilter = byId('citySelect');
@@ -571,7 +676,6 @@
       byId('companyFields').style.display = isFirma ? 'block' : 'none';
       byId('serviceFields').style.display = isFirma ? 'none' : 'block';
       byId('contactField').style.display = isFirma ? 'none' : 'block';
-
       byId('adCompany').required = isFirma;
       byId('adContact').required = !isFirma;
     };
@@ -613,32 +717,53 @@
       const t = I18N[lang] || I18N.cg;
       const needle = norm(searchQuery).trim();
 
-      const rows = ads.filter((a) => {
-        const matchesType = typeFilter === 'sve' || a.type === typeFilter;
-        const matchesCity = cityFilter === 'svi' || a.city === cityFilter;
-        const matchesSearch = !needle || norm(`${a.title} ${a.info} ${a.city} ${a.type}`).includes(needle);
-        return matchesType && matchesCity && matchesSearch;
-      });
+      const rows = ads
+        .filter((a) => isNotExpired(a))
+        .filter((a) => {
+          const matchesType = typeFilter === 'sve' || a.type === typeFilter;
+          const matchesCity = cityFilter === 'svi' || a.city === cityFilter;
+          const matchesSearch = !needle || norm(`${a.title} ${a.info} ${a.city} ${a.type}`).includes(needle);
+          return matchesType && matchesCity && matchesSearch;
+        })
+        .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 
       if (!rows.length) {
-        list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
+        if (needle) {
+          list.innerHTML = `
+            <div class="not-found-box">
+              <strong>${esc(t.notFoundTitle)}</strong>
+              <div>${esc(t.notFoundDesc)}</div>
+              <div style="margin-top:10px;">
+                <button type="button" onclick="clearSearch()">${esc(t.btnResetSearch)}</button>
+              </div>
+            </div>`;
+        } else {
+          list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
+        }
         return;
       }
+
+      const baseUrl = `${location.origin}${location.pathname}`;
       list.innerHTML = rows.map((a) => {
         const cvEmail = a.type === 'firma' ? extractCvEmail(a.info) : '';
         const mailHref = cvEmail
           ? `mailto:${encodeURIComponent(cvEmail)}?subject=${encodeURIComponent(`${t.cvSubject}: ${a.title}`)}`
           : '';
+        const shareUrl = `${baseUrl}#ad-${encodeURIComponent(a.id || '')}`;
         return `
-        <article class="card">
+        <article id="ad-${esc(a.id || '')}" class="card ${a.featured ? 'featured' : ''}">
           <div class="card-top">
+            ${a.featured ? `<span class="badge featured">${esc(t.badgeFeatured)}</span>` : ''}
             <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
             <span class="badge">${esc(a.city)}</span>
             <span class="badge lang">${esc(a.lang || 'CG')}</span>
           </div>
           <h2 class="card-title">${esc(a.title)}</h2>
           <p class="card-info">${esc(a.info)}</p>
-          ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
+          <div class="card-actions">
+            ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
+            <button class="copy-btn" type="button" onclick="copyAdLink('${esc(shareUrl)}', this)">${esc(t.btnCopyLink)}</button>
+          </div>
         </article>`;
       }).join('');
     }
@@ -656,7 +781,7 @@
 
     async function loadAds() {
       try {
-        const q = `${SUPABASE_URL}/rest/v1/ads?select=id,type,city,lang,title,info,created_at&status=eq.approved&order=created_at.desc`;
+        const q = `${SUPABASE_URL}/rest/v1/ads?select=*&status=eq.approved&order=created_at.desc`;
         const r = await fetch(q, { headers: sbHeaders(false) });
         if (!r.ok) throw new Error(r.status);
         ads = await r.json();
@@ -685,6 +810,17 @@
       if (byId('searchInput')) byId('searchInput').value = '';
       renderAds();
     };
+    window.copyAdLink = async (url, btn) => {
+      const t = I18N[lang] || I18N.cg;
+      try {
+        await navigator.clipboard.writeText(url);
+        const old = btn.textContent;
+        btn.textContent = t.copied;
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      } catch {
+        prompt('Link oglasa:', url);
+      }
+    };
 
     window.addAd = async (e) => {
       e.preventDefault();
@@ -711,13 +847,16 @@
         finalInfo = `${rawInfo}\n${t.prefixContact}: ${contact}`;
       }
 
+      const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const body = {
         type: adType,
         city: byId('adCity').value,
         lang: lang.toUpperCase(),
         title: finalTitle,
         info: finalInfo,
-        status: 'pending'
+        status: 'pending',
+        featured: false,
+        expires_at: expiresAt
       };
 
       try {
