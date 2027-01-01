@@ -50,12 +50,20 @@
       background: #fff;
       color: var(--ink);
     }
-    button { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+    button {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-weight: 500;
+      min-height: 36px;
+    }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-dark); }
     button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     .lang-btn {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       border-color: transparent;
       padding: 6px 10px;
@@ -107,10 +115,10 @@
       <header>
         <div>
           <h1>MontePosao</h1>
-          <p id="siteDesc" class="muted"></p>
+          <p id="siteDesc" class="muted">Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.</p>
         </div>
         <div class="row">
-          <button id="btnCg" class="lang-btn" type="button" onclick="setLang('cg')">
+          <button id="btnCg" class="lang-btn active" type="button" onclick="setLang('cg')">
             <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
               <rect width="24" height="16" fill="#d32f2f"/>
               <rect x="1.2" y="1.2" width="21.6" height="13.6" fill="none" stroke="#d4af37" stroke-width="1.6"/>
@@ -128,44 +136,44 @@
             </svg>
             <span>EN</span>
           </button>
-          <button id="btnAddTop" class="primary" type="button" onclick="toggleForm()"></button>
+          <button id="btnAddTop" class="primary" type="button" onclick="toggleForm()">+ Dodaj oglas</button>
         </div>
       </header>
     </div>
 
     <section id="addFormBox" class="box" style="display:none;">
-      <h2 id="formTitle" style="margin:0 0 10px;font-size:18px;"></h2>
+      <h2 id="formTitle" style="margin:0 0 10px;font-size:18px;">Novi oglas</h2>
       <form onsubmit="addAd(event)">
         <div class="field">
-          <label id="lblType" for="adType"></label>
+          <label id="lblType" for="adType">Rubrika</label>
           <select id="adType">
-            <option id="optFirma" value="firma"></option>
-            <option id="optMajstor" value="majstor"></option>
+            <option id="optFirma" value="firma">Firme oglasi (traže radnika)</option>
+            <option id="optMajstor" value="majstor">Usluge oglasi (nude uslugu)</option>
           </select>
         </div>
         <div class="field">
-          <label id="lblCity" for="adCity"></label>
+          <label id="lblCity" for="adCity">Grad (opština)</label>
           <select id="adCity"></select>
         </div>
         <div class="field">
-          <label id="lblTitle" for="adTitle"></label>
-          <input id="adTitle" required />
+          <label id="lblTitle" for="adTitle">Naslov oglasa</label>
+          <input id="adTitle" placeholder="npr. Električar održavanja ili Servis elektronike" required />
         </div>
         <div class="field">
-          <label id="lblInfo" for="adInfo"></label>
-          <textarea id="adInfo" rows="3" required></textarea>
+          <label id="lblInfo" for="adInfo">Opis i način kontakta (bez ličnog broja na sajtu)</label>
+          <textarea id="adInfo" rows="3" placeholder="Smjena, dogovor, e-mail, WhatsApp ili poruka..." required></textarea>
         </div>
         <div class="row">
-          <button id="btnPublish" class="primary" type="submit"></button>
-          <button id="btnCancel" type="button" onclick="toggleForm()"></button>
+          <button id="btnPublish" class="primary" type="submit">Pošalji oglas</button>
+          <button id="btnCancel" type="button" onclick="toggleForm()">Otkaži</button>
         </div>
       </form>
     </section>
 
     <section class="row filters" style="margin-bottom:10px;">
-      <button id="tabSve" type="button" class="active" onclick="setType('sve', this)"></button>
-      <button id="tabFirma" type="button" onclick="setType('firma', this)"></button>
-      <button id="tabMajstor" type="button" onclick="setType('majstor', this)"></button>
+      <button id="tabSve" type="button" class="active" onclick="setType('sve', this)">Svi oglasi</button>
+      <button id="tabFirma" type="button" onclick="setType('firma', this)">Firme oglasi</button>
+      <button id="tabMajstor" type="button" onclick="setType('majstor', this)">Usluge oglasi</button>
     </section>
 
     <section id="cityBar" style="display:none;margin-bottom:12px;">
@@ -175,18 +183,18 @@
     <main id="list"></main>
 
     <section class="box" style="margin-top:18px;">
-      <h2 id="msgTitle" style="margin:0 0 6px;font-size:18px;"></h2>
-      <p id="msgNote" class="msg-note"></p>
+      <h2 id="msgTitle" style="margin:0 0 6px;font-size:18px;">Poruke, pitanja i sugestije</h2>
+      <p id="msgNote" class="msg-note">Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).</p>
       <form onsubmit="sendMessage(event)">
         <div class="field">
-          <label id="lblAuthor" for="msgAuthor"></label>
-          <input id="msgAuthor" required />
+          <label id="lblAuthor" for="msgAuthor">Ime ili nadimak</label>
+          <input id="msgAuthor" placeholder="npr. Marko / Guest" required />
         </div>
         <div class="field">
-          <label id="lblMsg" for="msgText"></label>
-          <textarea id="msgText" rows="2" required></textarea>
+          <label id="lblMsg" for="msgText">Poruka ili sugestija</label>
+          <textarea id="msgText" rows="2" placeholder="Napiši pitanje, predlog za grad ili ispravku..." required></textarea>
         </div>
-        <button id="btnSendMsg" class="primary" type="submit"></button>
+        <button id="btnSendMsg" class="primary" type="submit">Pošalji poruku</button>
       </form>
       <div id="msgStatus" class="msg-note" style="margin-top:8px;"></div>
       <div id="msgList"></div>
@@ -236,207 +244,4 @@
         msgTitle: 'Poruke, pitanja i sugestije',
         msgNote: 'Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).',
         lblAuthor: 'Ime ili nadimak',
-        phAuthor: 'npr. Marko / Guest',
-        lblMsg: 'Poruka ili sugestija',
-        phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
-        btnSendMsg: 'Pošalji poruku',
-        msgSent: 'Poruka je poslata u bazu.',
-        msgErr: 'Greška pri slanju poruke.',
-        msgsHeading: 'Poslate na ovom uređaju'
-      },
-      en: {
-        desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
-        addTop: '+ Post ad',
-        formTitle: 'New listing',
-        lblType: 'Category',
-        optFirma: 'Company ads (hiring)',
-        optMajstor: 'Service ads (offering work)',
-        lblCity: 'City (municipality)',
-        lblTitle: 'Listing title',
-        phTitle: 'e.g. Maintenance Electrician or PLC Repair',
-        lblInfo: 'Details & contact method',
-        phInfo: 'Shift, terms, email, WhatsApp, or note...',
-        publish: 'Submit listing',
-        cancel: 'Cancel',
-        tabSve: 'All ads',
-        tabFirma: 'Company ads',
-        tabMajstor: 'Service ads',
-        allCities: 'All cities (Montenegro)',
-        empty: 'No approved listings for the selected city and category.',
-        badgeFirma: 'Company ad',
-        badgeMajstor: 'Service ad',
-        adSent: 'Listing submitted for approval. It will appear once approved in Supabase.',
-        adErr: 'Error submitting listing. Check key and RLS policies.',
-        msgTitle: 'Messages, questions & suggestions',
-        msgNote: 'Messages go directly to Supabase (read them in Table Editor).',
-        lblAuthor: 'Name or nickname',
-        phAuthor: 'e.g. Alex / Guest',
-        lblMsg: 'Message or suggestion',
-        phMsg: 'Write a question, city request, or feedback...',
-        btnSendMsg: 'Send message',
-        msgSent: 'Message sent to database.',
-        msgErr: 'Error sending message.',
-        msgsHeading: 'Sent on this device'
-      }
-    };
-
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-
-    const readJson = (k, fb) => {
-      try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : fb; }
-      catch { return fb; }
-    };
-
-    const sbHeaders = (minimal = false) => {
-      const h = {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json'
-      };
-      if (minimal) h.Prefer = 'return=minimal';
-      return h;
-    };
-
-    let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'cg';
-    let typeFilter = 'sve';
-    let cityFilter = 'svi';
-    let ads = [];
-    let msgs = readJson(MSG_KEY, []);
-
-    const byId = (id) => document.getElementById(id);
-
-    function fillCities() {
-      const t = I18N[lang];
-      const selFilter = byId('citySelect');
-      const selForm = byId('adCity');
-      if (selFilter) {
-        selFilter.innerHTML = `<option value="svi">${esc(t.allCities)}</option>` +
-          CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        selFilter.value = cityFilter;
-      }
-      if (selForm) {
-        const prev = selForm.value || 'Podgorica';
-        selForm.innerHTML = CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        selForm.value = CITIES.includes(prev) ? prev : 'Podgorica';
-      }
-    }
-
-    function applyTexts() {
-      const t = I18N[lang];
-      const map = {
-        siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
-        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity,
-        lblTitle: t.lblTitle, lblInfo: t.lblInfo, btnPublish: t.publish, btnCancel: t.cancel,
-        tabSve: t.tabSve, tabFirma: t.tabFirma, tabMajstor: t.tabMajstor, msgTitle: t.msgTitle,
-        msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
-      };
-      Object.entries(map).forEach(([id, txt]) => { if (byId(id)) byId(id).textContent = txt; });
-      if (byId('adTitle')) byId('adTitle').placeholder = t.phTitle;
-      if (byId('adInfo')) byId('adInfo').placeholder = t.phInfo;
-      if (byId('msgAuthor')) byId('msgAuthor').placeholder = t.phAuthor;
-      if (byId('msgText')) byId('msgText').placeholder = t.phMsg;
-      if (byId('btnCg')) byId('btnCg').classList.toggle('active', lang === 'cg');
-      if (byId('btnEn')) byId('btnEn').classList.toggle('active', lang === 'en');
-      fillCities();
-      renderAds();
-      renderMsgs();
-    }
-
-    function renderAds() {
-      const list = byId('list');
-      if (!list) return;
-      const t = I18N[lang];
-      const rows = ads.filter((a) =>
-        (typeFilter === 'sve' || a.type === typeFilter) &&
-        (cityFilter === 'svi' || a.city === cityFilter)
-      );
-      if (!rows.length) {
-        list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
-        return;
-      }
-      list.innerHTML = rows.map((a) => `
-        <article class="card">
-          <div class="card-top">
-            <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
-            <span class="badge">${esc(a.city)}</span>
-            <span class="badge lang">${esc(a.lang || 'CG')}</span>
-          </div>
-          <h2 class="card-title">${esc(a.title)}</h2>
-          <p class="card-info">${esc(a.info)}</p>
-        </article>
-      `).join('');
-    }
-
-    function renderMsgs() {
-      const el = byId('msgList');
-      if (!el) return;
-      if (!msgs.length) { el.innerHTML = ''; return; }
-      const t = I18N[lang];
-      el.innerHTML = `<div class="msg-note" style="margin-top:12px;"><strong>${esc(t.msgsHeading)}:</strong></div>` +
-        msgs.slice(0, 5).map((m) =>
-          `<div class="msg-item"><strong>${esc(m.author)}</strong> <span class="badge lang">${esc(m.lang || 'CG')}</span><div style="margin-top:4px;">${esc(m.text)}</div></div>`
-        ).join('');
-    }
-
-    async function loadAds() {
-      try {
-        const q = `${SUPABASE_URL}/rest/v1/ads?select=id,type,city,lang,title,info,created_at&status=eq.approved&order=created_at.desc`;
-        const r = await fetch(q, { headers: sbHeaders(false) });
-        if (!r.ok) throw new Error(r.status);
-        ads = await r.json();
-      } catch {
-        ads = [];
-      }
-      renderAds();
-    }
-
-    window.setLang = (l) => { lang = l === 'en' ? 'en' : 'cg'; localStorage.setItem(LANG_KEY, lang); applyTexts(); };
-    window.toggleForm = () => { const b = byId('addFormBox'); if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
-    window.setType = (tp, btn) => {
-      typeFilter = tp;
-      document.querySelectorAll('.filters button').forEach((b) => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      const bar = byId('cityBar');
-      if (tp === 'sve') { cityFilter = 'svi'; if (byId('citySelect')) byId('citySelect').value = 'svi'; if (bar) bar.style.display = 'none'; }
-      else if (bar) bar.style.display = 'block';
-      renderAds();
-    };
-    window.setCity = (c) => { cityFilter = c; renderAds(); };
-
-    window.addAd = async (e) => {
-      e.preventDefault();
-      const t = I18N[lang];
-      const body = {
-        type: byId('adType').value,
-        city: byId('adCity').value,
-        lang: lang.toUpperCase(),
-        title: byId('adTitle').value.trim(),
-        info: byId('adInfo').value.trim(),
-        status: 'pending'
-      };
-      if (!body.title || !body.info) return;
-      try {
-        const r = await fetch(`${SUPABASE_URL}/rest/v1/ads`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
-        if (!r.ok) throw new Error(r.status);
-        e.target.reset();
-        window.toggleForm();
-        alert(t.adSent);
-      } catch {
-        alert(t.adErr);
-      }
-    };
-
-    window.sendMessage = async (e) => {
-      e.preventDefault();
-      const t = I18N[lang];
-      const author = byId('msgAuthor').value.trim();
-      const text = byId('msgText').value.trim();
-      if (!author || !text) return;
-      const body = { author, text, lang: lang.toUpperCase() };
-      try {
-        const r = await fetch(`${SUPABASE_URL}/rest/v1/messages`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
-        if (!r.ok) throw new Error(r.status);
-        msgs = [body, ...msgs];
-        localStorage.set
+        phAuthor: 'npr
