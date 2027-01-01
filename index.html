@@ -124,6 +124,20 @@
     .badge.majstor { background: #dcfce7; color: #15803d; }
     .card-title { margin: 0 0 6px; font-size: 18px; }
     .card-info { margin: 0; white-space: pre-wrap; color: #334155; }
+    .cv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cv-btn:hover { background: var(--accent-dark); }
     .empty {
       text-align: center;
       padding: 24px;
@@ -180,9 +194,15 @@
           </select>
         </div>
 
-        <div id="companyField" class="field">
-          <label id="lblCompany" for="adCompany">Naziv firme</label>
-          <input id="adCompany" placeholder="npr. Elektro Mont d.o.o." />
+        <div id="companyFields">
+          <div class="field">
+            <label id="lblCompany" for="adCompany">Naziv firme</label>
+            <input id="adCompany" placeholder="npr. Elektro Mont d.o.o." />
+          </div>
+          <div class="field">
+            <label id="lblCvEmail" for="adCvEmail">E-mail za prijem CV-a (opciono)</label>
+            <input id="adCvEmail" type="email" placeholder="npr. posao@firma.me" />
+          </div>
         </div>
 
         <div id="serviceFields" style="display:none;">
@@ -356,6 +376,10 @@
         optMajstor: 'Usluge oglasi (tražim / nudim)',
         lblCompany: 'Naziv firme',
         phCompany: 'npr. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail za prijem CV-a (opciono)',
+        phCvEmail: 'npr. posao@firma.me',
+        btnSendCv: 'Pošalji CV / Prijavi se',
+        cvSubject: 'Prijava na oglas',
         lblServiceMode: 'Vrsta usluge',
         optTrazim: 'Tražim uslugu',
         optNudim: 'Nudim uslugu',
@@ -400,6 +424,10 @@
         optMajstor: 'Service ads (seeking / offering)',
         lblCompany: 'Company name',
         phCompany: 'e.g. Elektro Mont d.o.o.',
+        lblCvEmail: 'Email for receiving CVs (optional)',
+        phCvEmail: 'e.g. jobs@company.me',
+        btnSendCv: 'Send CV / Apply',
+        cvSubject: 'Job application',
         lblServiceMode: 'Service type',
         optTrazim: 'Looking for service',
         optNudim: 'Offering service',
@@ -444,6 +472,10 @@
         optMajstor: 'Услуги (ищу / предлагаю)',
         lblCompany: 'Название компании',
         phCompany: 'напр. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail для резюме (необязательно)',
+        phCvEmail: 'напр. hr@company.me',
+        btnSendCv: 'Отправить резюме',
+        cvSubject: 'Отклик на вакансию',
         lblServiceMode: 'Тип услуги',
         optTrazim: 'Ищу услугу',
         optNudim: 'Предлагаю услугу',
@@ -488,6 +520,10 @@
         optMajstor: 'Послуги (шукаю / пропоную)',
         lblCompany: 'Назва компанії',
         phCompany: 'напр. Elektro Mont d.o.o.',
+        lblCvEmail: 'E-mail для резюме (необов’язково)',
+        phCvEmail: 'напр. hr@company.me',
+        btnSendCv: 'Надіслати резюме',
+        cvSubject: 'Відгук на вакансію',
         lblServiceMode: 'Тип послуги',
         optTrazim: 'Шукаю послугу',
         optNudim: 'Пропоную послугу',
@@ -532,6 +568,10 @@
         optMajstor: 'Hizmet ilanları (arıyorum / veriyorum)',
         lblCompany: 'Firma adı',
         phCompany: 'ör. Elektro Mont d.o.o.',
+        lblCvEmail: 'CV için e-posta (isteğe bağlı)',
+        phCvEmail: 'ör. ik@firma.me',
+        btnSendCv: 'CV Gönder / Başvur',
+        cvSubject: 'İş başvurusu',
         lblServiceMode: 'Hizmet türü',
         optTrazim: 'Hizmet arıyorum',
         optNudim: 'Hizmet veriyorum',
@@ -597,6 +637,11 @@
 
     const byId = (id) => document.getElementById(id);
 
+    function extractCvEmail(info) {
+      const m = String(info || '').match(/CV\s*e-?mail:\s*([^\s\n]+)/i);
+      return m ? m[1].trim() : '';
+    }
+
     function fillCities() {
       const t = I18N[lang] || I18N.cg;
       const selFilter = byId('citySelect');
@@ -624,7 +669,7 @@
 
     window.updateFormFields = () => {
       const isFirma = byId('adType').value === 'firma';
-      byId('companyField').style.display = isFirma ? 'block' : 'none';
+      byId('companyFields').style.display = isFirma ? 'block' : 'none';
       byId('serviceFields').style.display = isFirma ? 'none' : 'block';
       byId('contactField').style.display = isFirma ? 'none' : 'block';
 
@@ -637,14 +682,15 @@
       const map = {
         siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
         optFirma: t.optFirma, optMajstor: t.optMajstor, lblCompany: t.lblCompany,
-        lblServiceMode: t.lblServiceMode, optTrazim: t.optTrazim, optNudim: t.optNudim,
-        lblTrade: t.lblTrade, lblCity: t.lblCity, lblTitle: t.lblTitle, lblInfo: t.lblInfo,
-        lblContact: t.lblContact, btnPublish: t.publish, btnCancel: t.cancel,
+        lblCvEmail: t.lblCvEmail, lblServiceMode: t.lblServiceMode, optTrazim: t.optTrazim,
+        optNudim: t.optNudim, lblTrade: t.lblTrade, lblCity: t.lblCity, lblTitle: t.lblTitle,
+        lblInfo: t.lblInfo, lblContact: t.lblContact, btnPublish: t.publish, btnCancel: t.cancel,
         tabSve: t.tabSve, tabFirma: t.tabFirma, tabMajstor: t.tabMajstor, msgTitle: t.msgTitle,
         msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
       };
       Object.entries(map).forEach(([id, txt]) => { if (byId(id)) byId(id).textContent = txt; });
       if (byId('adCompany')) byId('adCompany').placeholder = t.phCompany;
+      if (byId('adCvEmail')) byId('adCvEmail').placeholder = t.phCvEmail;
       if (byId('adTitle')) byId('adTitle').placeholder = t.phTitle;
       if (byId('adInfo')) byId('adInfo').placeholder = t.phInfo;
       if (byId('adContact')) byId('adContact').placeholder = t.phContact;
@@ -673,7 +719,12 @@
         list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
         return;
       }
-      list.innerHTML = rows.map((a) => `
+      list.innerHTML = rows.map((a) => {
+        const cvEmail = a.type === 'firma' ? extractCvEmail(a.info) : '';
+        const mailHref = cvEmail
+          ? `mailto:${encodeURIComponent(cvEmail)}?subject=${encodeURIComponent(`${t.cvSubject}: ${a.title}`)}`
+          : '';
+        return `
         <article class="card">
           <div class="card-top">
             <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
@@ -682,8 +733,9 @@
           </div>
           <h2 class="card-title">${esc(a.title)}</h2>
           <p class="card-info">${esc(a.info)}</p>
-        </article>
-      `).join('');
+          ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
+        </article>`;
+      }).join('');
     }
 
     function renderMsgs() {
@@ -734,8 +786,10 @@
 
       if (adType === 'firma') {
         const company = byId('adCompany').value.trim();
+        const cvEmail = byId('adCvEmail').value.trim();
         if (!company || !rawTitle || !rawInfo) return;
         finalInfo = `${t.prefixCompany}: ${company}\n${rawInfo}`;
+        if (cvEmail) finalInfo += `\nCV email: ${cvEmail}`;
       } else {
         const mode = byId('adServiceMode').value === 'trazim' ? t.optTrazim : t.optNudim;
         const trade = byId('adTrade').value;
