@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #eef2f6;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.95);
       --ink: #0f172a;
       --muted: #475569;
       --accent: #0f766e;
@@ -50,13 +50,19 @@
       background: #fff;
       color: var(--ink);
     }
-    button { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    button { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-dark); }
     button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .lang-btn { background: rgba(255, 255, 255, 0.92); color: #0f172a; border-color: transparent; }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border-color: transparent;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
     .lang-btn.active { background: #fff; color: #0f172a; box-shadow: 0 0 0 2px #5eead4; }
-    .flag { width: 20px; height: 14px; border-radius: 2px; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+    .flag { width: 15px; height: 10px; border-radius: 2px; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
     .box {
       background: var(--card);
       backdrop-filter: blur(6px);
@@ -142,13 +148,6 @@
           <select id="adCity"></select>
         </div>
         <div class="field">
-          <label id="lblAdLang" for="adLang"></label>
-          <select id="adLang">
-            <option value="CG">CG</option>
-            <option value="EN">EN</option>
-          </select>
-        </div>
-        <div class="field">
           <label id="lblTitle" for="adTitle"></label>
           <input id="adTitle" required />
         </div>
@@ -216,23 +215,22 @@
         addTop: '+ Dodaj oglas',
         formTitle: 'Novi oglas',
         lblType: 'Rubrika',
-        optFirma: 'Firma traži radnika',
-        optMajstor: 'Nudi uslugu',
+        optFirma: 'Firme oglasi (traže radnika)',
+        optMajstor: 'Usluge oglasi (nude uslugu)',
         lblCity: 'Grad (opština)',
-        lblAdLang: 'Jezik oglasa',
         lblTitle: 'Naslov oglasa',
         phTitle: 'npr. Električar održavanja ili Servis elektronike',
         lblInfo: 'Opis i način kontakta (bez ličnog broja na sajtu)',
         phInfo: 'Smjena, dogovor, e-mail, WhatsApp ili poruka...',
         publish: 'Pošalji oglas',
         cancel: 'Otkaži',
-        tabSve: 'Sve',
-        tabFirma: 'Firme',
-        tabMajstor: 'Usluge',
+        tabSve: 'Svi oglasi',
+        tabFirma: 'Firme oglasi',
+        tabMajstor: 'Usluge oglasi',
         allCities: 'Svi gradovi (Crna Gora)',
         empty: 'Trenutno nema odobrenih oglasa za izabrani grad i rubriku.',
-        badgeFirma: 'Firma traži radnika',
-        badgeMajstor: 'Nudi uslugu',
+        badgeFirma: 'Firme oglas',
+        badgeMajstor: 'Usluge oglas',
         adSent: 'Oglas je poslat na odobrenje. Pojaviće se čim ga odobriš u Supabase bazi.',
         adErr: 'Greška pri slanju oglasa. Provjeri ključ i RLS politike.',
         msgTitle: 'Poruke, pitanja i sugestije',
@@ -251,23 +249,22 @@
         addTop: '+ Post ad',
         formTitle: 'New listing',
         lblType: 'Category',
-        optFirma: 'Company hiring',
-        optMajstor: 'Offering service',
+        optFirma: 'Company ads (hiring)',
+        optMajstor: 'Service ads (offering work)',
         lblCity: 'City (municipality)',
-        lblAdLang: 'Listing language',
         lblTitle: 'Listing title',
         phTitle: 'e.g. Maintenance Electrician or PLC Repair',
         lblInfo: 'Details & contact method',
         phInfo: 'Shift, terms, email, WhatsApp, or note...',
         publish: 'Submit listing',
         cancel: 'Cancel',
-        tabSve: 'All',
-        tabFirma: 'Companies',
-        tabMajstor: 'Services',
+        tabSve: 'All ads',
+        tabFirma: 'Company ads',
+        tabMajstor: 'Service ads',
         allCities: 'All cities (Montenegro)',
         empty: 'No approved listings for the selected city and category.',
-        badgeFirma: 'Company hiring',
-        badgeMajstor: 'Offering service',
+        badgeFirma: 'Company ad',
+        badgeMajstor: 'Service ad',
         adSent: 'Listing submitted for approval. It will appear once approved in Supabase.',
         adErr: 'Error submitting listing. Check key and RLS policies.',
         msgTitle: 'Messages, questions & suggestions',
@@ -330,7 +327,7 @@
       const t = I18N[lang];
       const map = {
         siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
-        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity, lblAdLang: t.lblAdLang,
+        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity,
         lblTitle: t.lblTitle, lblInfo: t.lblInfo, btnPublish: t.publish, btnCancel: t.cancel,
         tabSve: t.tabSve, tabFirma: t.tabFirma, tabMajstor: t.tabMajstor, msgTitle: t.msgTitle,
         msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
@@ -414,7 +411,7 @@
       const body = {
         type: byId('adType').value,
         city: byId('adCity').value,
-        lang: byId('adLang').value,
+        lang: lang.toUpperCase(),
         title: byId('adTitle').value.trim(),
         info: byId('adInfo').value.trim(),
         status: 'pending'
@@ -442,18 +439,4 @@
         const r = await fetch(`${SUPABASE_URL}/rest/v1/messages`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
         if (!r.ok) throw new Error(r.status);
         msgs = [body, ...msgs];
-        localStorage.setItem(MSG_KEY, JSON.stringify(msgs));
-        e.target.reset();
-        if (byId('msgStatus')) byId('msgStatus').textContent = t.msgSent;
-        renderMsgs();
-      } catch {
-        if (byId('msgStatus')) byId('msgStatus').textContent = t.msgErr;
-      }
-    };
-
-    applyTexts();
-    loadAds();
-  })();
-  </script>
-</body>
-</html>
+        localStorage.set
