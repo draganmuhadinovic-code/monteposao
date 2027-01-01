@@ -26,20 +26,20 @@
       background-attachment: fixed;
       min-height: 100vh;
     }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 14px; }
     .hero {
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(15, 118, 110, 0.88)),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.6'%3E%3Cpath d='M18 72l26-26'/%3E%3Ccircle cx='47' cy='43' r='7'/%3E%3Cpath d='M104 28h34v22h-34z'/%3E%3Cpath d='M112 36h18M112 43h12'/%3E%3Ccircle cx='126' cy='72' r='10'/%3E%3C/g%3E%3C/svg%3E");
       color: #fff;
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .lang-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
     h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-    .hero .muted { color: rgba(255, 255, 255, 0.88); font-size: 14px; margin: 6px 0 0; max-width: 520px; }
+    .hero .muted { color: rgba(255, 255, 255, 0.88); font-size: 14px; margin: 6px 0 0; max-width: 560px; }
     .muted { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button, select, input, textarea {
@@ -55,7 +55,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       font-weight: 500;
       min-height: 36px;
     }
@@ -66,11 +66,31 @@
       background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       border-color: transparent;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 4px 8px;
+      min-height: 28px;
+      font-size: 12px;
+      border-radius: 8px;
     }
     .lang-btn.active { background: #fff; color: #0f172a; box-shadow: 0 0 0 2px #5eead4; }
-    .flag { width: 15px; height: 10px; border-radius: 2px; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+    .flag { width: 12px; height: 8px; border-radius: 1.5px; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+
+    .cta-row { margin-bottom: 10px; }
+    #btnAddTop { width: 100%; padding: 10px 14px; font-size: 15px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .filters button {
+      padding: 8px 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .box {
       background: var(--card);
       backdrop-filter: blur(6px);
@@ -112,33 +132,32 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <header>
-        <div>
-          <h1>MontePosao</h1>
-          <p id="siteDesc" class="muted">Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.</p>
-        </div>
-        <div class="row">
-          <button id="btnCg" class="lang-btn active" type="button" onclick="setLang('cg')">
-            <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
-              <rect width="24" height="16" fill="#d32f2f"/>
-              <rect x="1.2" y="1.2" width="21.6" height="13.6" fill="none" stroke="#d4af37" stroke-width="1.6"/>
-              <circle cx="12" cy="8" r="3.4" fill="#d4af37"/>
-            </svg>
-            <span>CG</span>
-          </button>
-          <button id="btnEn" class="lang-btn" type="button" onclick="setLang('en')">
-            <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
-              <rect width="24" height="16" fill="#1d4ed8"/>
-              <path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/>
-              <path d="M0 0L24 16M24 0L0 16" stroke="#dc2626" stroke-width="1.5"/>
-              <path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/>
-              <path d="M12 0v16M0 8h24" stroke="#dc2626" stroke-width="2.8"/>
-            </svg>
-            <span>EN</span>
-          </button>
-          <button id="btnAddTop" class="primary" type="button" onclick="toggleForm()">+ Dodaj oglas</button>
-        </div>
-      </header>
+      <div class="lang-bar">
+        <button id="btnCg" class="lang-btn active" type="button" onclick="setLang('cg')">
+          <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+            <rect width="24" height="16" fill="#d32f2f"/>
+            <rect x="1.2" y="1.2" width="21.6" height="13.6" fill="none" stroke="#d4af37" stroke-width="1.6"/>
+            <circle cx="12" cy="8" r="3.4" fill="#d4af37"/>
+          </svg>
+          <span>CG</span>
+        </button>
+        <button id="btnEn" class="lang-btn" type="button" onclick="setLang('en')">
+          <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+            <rect width="24" height="16" fill="#1d4ed8"/>
+            <path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/>
+            <path d="M0 0L24 16M24 0L0 16" stroke="#dc2626" stroke-width="1.5"/>
+            <path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/>
+            <path d="M12 0v16M0 8h24" stroke="#dc2626" stroke-width="2.8"/>
+          </svg>
+          <span>EN</span>
+        </button>
+      </div>
+      <h1>MontePosao</h1>
+      <p id="siteDesc" class="muted">Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.</p>
+    </div>
+
+    <div class="cta-row">
+      <button id="btnAddTop" class="primary" type="button" onclick="toggleForm()">+ Dodaj oglas</button>
     </div>
 
     <section id="addFormBox" class="box" style="display:none;">
@@ -170,7 +189,7 @@
       </form>
     </section>
 
-    <section class="row filters" style="margin-bottom:10px;">
+    <section class="filters">
       <button id="tabSve" type="button" class="active" onclick="setType('sve', this)">Svi oglasi</button>
       <button id="tabFirma" type="button" onclick="setType('firma', this)">Firme oglasi</button>
       <button id="tabMajstor" type="button" onclick="setType('majstor', this)">Usluge oglasi</button>
@@ -244,4 +263,223 @@
         msgTitle: 'Poruke, pitanja i sugestije',
         msgNote: 'Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).',
         lblAuthor: 'Ime ili nadimak',
-        phAuthor: 'npr
+        phAuthor: 'npr. Marko / Guest',
+        lblMsg: 'Poruka ili sugestija',
+        phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
+        btnSendMsg: 'Pošalji poruku',
+        msgSent: 'Poruka je poslata u bazu.',
+        msgErr: 'Greška pri slanju poruke.',
+        msgsHeading: 'Poslate na ovom uređaju'
+      },
+      en: {
+        desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
+        addTop: '+ Post ad',
+        formTitle: 'New listing',
+        lblType: 'Category',
+        optFirma: 'Company ads (hiring)',
+        optMajstor: 'Service ads (offering work)',
+        lblCity: 'City (municipality)',
+        lblTitle: 'Listing title',
+        phTitle: 'e.g. Maintenance Electrician or PLC Repair',
+        lblInfo: 'Details & contact method',
+        phInfo: 'Shift, terms, email, WhatsApp, or note...',
+        publish: 'Submit listing',
+        cancel: 'Cancel',
+        tabSve: 'All ads',
+        tabFirma: 'Company ads',
+        tabMajstor: 'Service ads',
+        allCities: 'All cities (Montenegro)',
+        empty: 'No approved listings for the selected city and category.',
+        badgeFirma: 'Company ad',
+        badgeMajstor: 'Service ad',
+        adSent: 'Listing submitted for approval. It will appear once approved in Supabase.',
+        adErr: 'Error submitting listing. Check key and RLS policies.',
+        msgTitle: 'Messages, questions & suggestions',
+        msgNote: 'Messages go directly to Supabase (read them in Table Editor).',
+        lblAuthor: 'Name or nickname',
+        phAuthor: 'e.g. Alex / Guest',
+        lblMsg: 'Message or suggestion',
+        phMsg: 'Write a question, city request, or feedback...',
+        btnSendMsg: 'Send message',
+        msgSent: 'Message sent to database.',
+        msgErr: 'Error sending message.',
+        msgsHeading: 'Sent on this device'
+      }
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    const readJson = (k, fb) => {
+      try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : fb; }
+      catch { return fb; }
+    };
+
+    const sbHeaders = (minimal = false) => {
+      const h = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      };
+      if (minimal) h.Prefer = 'return=minimal';
+      return h;
+    };
+
+    let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'cg';
+    let typeFilter = 'sve';
+    let cityFilter = 'svi';
+    let ads = [];
+    let msgs = readJson(MSG_KEY, []);
+
+    const byId = (id) => document.getElementById(id);
+
+    function fillCities() {
+      const t = I18N[lang];
+      const selFilter = byId('citySelect');
+      const selForm = byId('adCity');
+      if (selFilter) {
+        selFilter.innerHTML = `<option value="svi">${esc(t.allCities)}</option>` +
+          CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        selFilter.value = cityFilter;
+      }
+      if (selForm) {
+        const prev = selForm.value || 'Podgorica';
+        selForm.innerHTML = CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        selForm.value = CITIES.includes(prev) ? prev : 'Podgorica';
+      }
+    }
+
+    function applyTexts() {
+      const t = I18N[lang];
+      const map = {
+        siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
+        optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity,
+        lblTitle: t.lblTitle, lblInfo: t.lblInfo, btnPublish: t.publish, btnCancel: t.cancel,
+        tabSve: t.tabSve, tabFirma: t.tabFirma, tabMajstor: t.tabMajstor, msgTitle: t.msgTitle,
+        msgNote: t.msgNote, lblAuthor: t.lblAuthor, lblMsg: t.lblMsg, btnSendMsg: t.btnSendMsg
+      };
+      Object.entries(map).forEach(([id, txt]) => { if (byId(id)) byId(id).textContent = txt; });
+      if (byId('adTitle')) byId('adTitle').placeholder = t.phTitle;
+      if (byId('adInfo')) byId('adInfo').placeholder = t.phInfo;
+      if (byId('msgAuthor')) byId('msgAuthor').placeholder = t.phAuthor;
+      if (byId('msgText')) byId('msgText').placeholder = t.phMsg;
+      if (byId('btnCg')) byId('btnCg').classList.toggle('active', lang === 'cg');
+      if (byId('btnEn')) byId('btnEn').classList.toggle('active', lang === 'en');
+      fillCities();
+      renderAds();
+      renderMsgs();
+    }
+
+    function renderAds() {
+      const list = byId('list');
+      if (!list) return;
+      const t = I18N[lang];
+      const rows = ads.filter((a) =>
+        (typeFilter === 'sve' || a.type === typeFilter) &&
+        (cityFilter === 'svi' || a.city === cityFilter)
+      );
+      if (!rows.length) {
+        list.innerHTML = `<div class="empty">${esc(t.empty)}</div>`;
+        return;
+      }
+      list.innerHTML = rows.map((a) => `
+        <article class="card">
+          <div class="card-top">
+            <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
+            <span class="badge">${esc(a.city)}</span>
+            <span class="badge lang">${esc(a.lang || 'CG')}</span>
+          </div>
+          <h2 class="card-title">${esc(a.title)}</h2>
+          <p class="card-info">${esc(a.info)}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderMsgs() {
+      const el = byId('msgList');
+      if (!el) return;
+      if (!msgs.length) { el.innerHTML = ''; return; }
+      const t = I18N[lang];
+      el.innerHTML = `<div class="msg-note" style="margin-top:12px;"><strong>${esc(t.msgsHeading)}:</strong></div>` +
+        msgs.slice(0, 5).map((m) =>
+          `<div class="msg-item"><strong>${esc(m.author)}</strong> <span class="badge lang">${esc(m.lang || 'CG')}</span><div style="margin-top:4px;">${esc(m.text)}</div></div>`
+        ).join('');
+    }
+
+    async function loadAds() {
+      try {
+        const q = `${SUPABASE_URL}/rest/v1/ads?select=id,type,city,lang,title,info,created_at&status=eq.approved&order=created_at.desc`;
+        const r = await fetch(q, { headers: sbHeaders(false) });
+        if (!r.ok) throw new Error(r.status);
+        ads = await r.json();
+      } catch {
+        ads = [];
+      }
+      renderAds();
+    }
+
+    window.setLang = (l) => { lang = l === 'en' ? 'en' : 'cg'; localStorage.setItem(LANG_KEY, lang); applyTexts(); };
+    window.toggleForm = () => { const b = byId('addFormBox'); if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+    window.setType = (tp, btn) => {
+      typeFilter = tp;
+      document.querySelectorAll('.filters button').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const bar = byId('cityBar');
+      if (tp === 'sve') { cityFilter = 'svi'; if (byId('citySelect')) byId('citySelect').value = 'svi'; if (bar) bar.style.display = 'none'; }
+      else if (bar) bar.style.display = 'block';
+      renderAds();
+    };
+    window.setCity = (c) => { cityFilter = c; renderAds(); };
+
+    window.addAd = async (e) => {
+      e.preventDefault();
+      const t = I18N[lang];
+      const body = {
+        type: byId('adType').value,
+        city: byId('adCity').value,
+        lang: lang.toUpperCase(),
+        title: byId('adTitle').value.trim(),
+        info: byId('adInfo').value.trim(),
+        status: 'pending'
+      };
+      if (!body.title || !body.info) return;
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/ads`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status);
+        e.target.reset();
+        window.toggleForm();
+        alert(t.adSent);
+      } catch {
+        alert(t.adErr);
+      }
+    };
+
+    window.sendMessage = async (e) => {
+      e.preventDefault();
+      const t = I18N[lang];
+      const author = byId('msgAuthor').value.trim();
+      const text = byId('msgText').value.trim();
+      if (!author || !text) return;
+      const body = { author, text, lang: lang.toUpperCase() };
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/messages`, { method: 'POST', headers: sbHeaders(true), body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status);
+        msgs = [body, ...msgs];
+        localStorage.setItem(MSG_KEY, JSON.stringify(msgs));
+        e.target.reset();
+        if (byId('msgStatus')) byId('msgStatus').textContent = t.msgSent;
+        renderMsgs();
+      } catch {
+        if (byId('msgStatus')) byId('msgStatus').textContent = t.msgErr;
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTexts();
+      loadAds();
+    });
+  })();
+  </script>
+</body>
+</html>
