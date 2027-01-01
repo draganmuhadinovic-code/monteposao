@@ -6,13 +6,18 @@
   <title>MontePosao — Oglasi i usluge (Crna Gora)</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #16181d; }
-    header { background: #0f172a; color: #fff; padding: 18px 20px; }
+    header { background: #0f172a; color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     main { max-width: 780px; margin: 20px auto; padding: 0 16px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     button { padding: 8px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; }
     button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-add { background: #16a34a; color: #fff; border: none; font-weight: 600; }
     .city-bar { margin-bottom: 16px; }
-    select { width: 100%; max-width: 320px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 15px; color: #16181d; }
+    select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 15px; color: #16181d; font-family: inherit; }
+    select { max-width: 320px; }
+    .form-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; color: #334155; margin-bottom: 4px; }
     .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
     .meta { font-size: 13px; color: #475569; margin-bottom: 6px; }
     .empty { background: #fff; border-radius: 12px; padding: 18px; border: 1px dashed #cbd5e1; color: #475569; text-align: center; }
@@ -20,10 +25,43 @@
 </head>
 <body>
   <header>
-    <h1 style="margin:0;font-size:22px;">MontePosao</h1>
-    <p style="margin:4px 0 0;font-size:14px;opacity:.85;">Lokalni oglasi za poslove i majstore — Crna Gora</p>
+    <div>
+      <h1 style="margin:0;font-size:22px;">MontePosao</h1>
+      <p style="margin:4px 0 0;font-size:14px;opacity:.85;">Lokalni oglasi za poslove i majstore — Crna Gora</p>
+    </div>
+    <button class="btn-add" onclick="toggleForm()">+ Dodaj oglas</button>
   </header>
+
   <main>
+    <section class="form-box" id="addFormBox" style="display:none;">
+      <h2 style="margin:0 0 12px;font-size:18px;">Novi oglas</h2>
+      <form onsubmit="addAd(event)">
+        <div class="field">
+          <label for="adType">Rubrika (odvojeno)</label>
+          <select id="adType" required style="max-width:100%;">
+            <option value="firma">Firma traži radnika</option>
+            <option value="majstor">Čovjek / majstor nudi uslugu</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="adCity">Grad (opština)</label>
+          <select id="adCity" required style="max-width:100%;"></select>
+        </div>
+        <div class="field">
+          <label for="adTitle">Naslov oglasa</label>
+          <input id="adTitle" type="text" required placeholder="npr. Električar održavanja ili Servis elektronike" />
+        </div>
+        <div class="field">
+          <label for="adInfo">Opis i kontakt</label>
+          <textarea id="adInfo" rows="3" required placeholder="Smjena, plata ili dogovor, broj telefona..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn-add">Objavi oglas</button>
+          <button type="button" onclick="toggleForm()">Otkaži</button>
+        </div>
+      </form>
+    </section>
+
     <div class="filters">
       <button class="active" onclick="setType('sve', this)">Sve</button>
       <button onclick="setType('firma', this)">Firme traže radnike</button>
@@ -40,6 +78,8 @@
   </main>
 
   <script>
+    const STORAGE_KEY = 'monteposao_ads_v1';
+
     const cities = [
       'Andrijevica', 'Bar', 'Berane', 'Bijelo Polje', 'Budva',
       'Cetinje', 'Danilovgrad', 'Gusinje', 'Herceg Novi', 'Kolašin',
@@ -48,23 +88,61 @@
       'Tivat', 'Tuzi', 'Ulcinj', 'Zeta', 'Žabljak'
     ];
 
-    const ads = [
+    const defaultAds = [
       { type: 'firma', title: 'Električar / održavanje pogona', city: 'Podgorica', info: 'Dnevna smjena, stabilan angažman' },
       { type: 'majstor', title: 'Dijagnostika i popravka elektronike / PLC', city: 'Danilovgrad', info: 'Terenski dogovor, kontakt telefon' }
     ];
 
+    function loadAds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) && saved.length ? saved : defaultAds;
+      } catch {
+        return defaultAds;
+      }
+    }
+
+    let ads = loadAds();
     let currentType = 'sve';
     let currentCity = 'svi';
 
     const citySelect = document.getElementById('citySelect');
+    const adCity = document.getElementById('adCity');
     const cityBar = document.getElementById('cityBar');
 
     cities.forEach(city => {
-      const opt = document.createElement('option');
-      opt.value = city;
-      opt.textContent = city;
-      citySelect.appendChild(opt);
+      const optFilter = document.createElement('option');
+      optFilter.value = city;
+      optFilter.textContent = city;
+      citySelect.appendChild(optFilter);
+
+      const optForm = document.createElement('option');
+      optForm.value = city;
+      optForm.textContent = city;
+      adCity.appendChild(optForm);
     });
+
+    function toggleForm() {
+      const box = document.getElementById('addFormBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function addAd(e) {
+      e.preventDefault();
+      const newAd = {
+        type: document.getElementById('adType').value,
+        city: document.getElementById('adCity').value,
+        title: document.getElementById('adTitle').value.trim(),
+        info: document.getElementById('adInfo').value.trim()
+      };
+      if (!newAd.title || !newAd.info) return;
+
+      ads = [newAd, ...ads];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ads));
+      e.target.reset();
+      toggleForm();
+      render();
+    }
 
     function render() {
       const filtered = ads.filter(a => {
@@ -108,3 +186,4 @@
   </script>
 </body>
 </html>
+
