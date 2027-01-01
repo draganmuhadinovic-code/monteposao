@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0f172a" />
-  <title>MontePosao — Oglasi i usluge (Crna Gora)</title>
+  <title>MontePosao</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -32,13 +32,42 @@
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
+      flex-wrap: wrap;
     }
     header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
-    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    header p { margin: 5px 0 0; font-size: 13px; color: #cbd5e1; max-width: 460px; line-height: 1.4; }
 
-    main { max-width: 780px; margin: 16px auto 32px; padding: 0 14px; }
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.12);
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    main { max-width: 780px; margin: 16px auto 40px; padding: 0 14px; }
 
     .filters {
       display: grid;
@@ -107,7 +136,7 @@
       outline-offset: 1px;
     }
 
-    .form-box {
+    .box {
       background: var(--card);
       border: 1px solid #cbd5e1;
       border-radius: 14px;
@@ -148,6 +177,7 @@
     }
     .badge.firma { background: #dbeafe; color: #1d4ed8; }
     .badge.majstor { background: #dcfce7; color: #15803d; }
+    .badge.lang { background: #fef3c7; color: #92400e; }
     .card-title { font-size: 16px; font-weight: 700; margin: 0; }
     .card-info { margin: 6px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
 
@@ -160,6 +190,18 @@
       text-align: center;
       font-size: 14px;
     }
+
+    .msg-section { margin-top: 24px; }
+    .msg-note { font-size: 12px; color: var(--muted); margin: 6px 0 12px; line-height: 1.4; }
+    .msg-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .msg-status { font-size: 12px; color: var(--accent-dark); font-weight: 600; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -167,59 +209,158 @@
     <div class="header-inner">
       <div>
         <h1>MontePosao</h1>
-        <p>Poslovi i majstori — Crna Gora</p>
+        <p id="siteDesc"></p>
       </div>
-      <button class="btn-add" onclick="toggleForm()">+ Dodaj oglas</button>
+      <div class="header-actions">
+        <div class="lang-switch" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="btnCg" onclick="setLang('cg')">🇲🇪 CG</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">🇬🇧 EN</button>
+        </div>
+        <button type="button" class="btn-add" id="btnAddTop" onclick="toggleForm()"></button>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="form-box" id="addFormBox" style="display:none;">
-      <h2 style="margin:0 0 12px;font-size:17px;">Novi oglas</h2>
+    <section class="box" id="addFormBox" style="display:none;">
+      <h2 style="margin:0 0 12px;font-size:17px;" id="formTitle"></h2>
       <form onsubmit="addAd(event)">
         <div class="field">
-          <label for="adType">Rubrika</label>
+          <label for="adType" id="lblType"></label>
           <select id="adType" required>
-            <option value="firma">Firme (traže radnike)</option>
-            <option value="majstor">Usluge (ljudi nude usluge)</option>
+            <option value="firma" id="optFirma"></option>
+            <option value="majstor" id="optMajstor"></option>
           </select>
         </div>
         <div class="field">
-          <label for="adCity">Grad (opština)</label>
+          <label for="adCity" id="lblCity"></label>
           <select id="adCity" required></select>
         </div>
         <div class="field">
-          <label for="adTitle">Naslov oglasa</label>
-          <input id="adTitle" type="text" required placeholder="npr. Električar održavanja ili Servis elektronike" />
+          <label for="adLang" id="lblAdLang"></label>
+          <select id="adLang">
+            <option value="CG">🇲🇪 CG / SR</option>
+            <option value="EN">🇬🇧 EN</option>
+            <option value="CG/EN">CG / EN</option>
+          </select>
         </div>
         <div class="field">
-          <label for="adInfo">Opis i kontakt</label>
-          <textarea id="adInfo" rows="3" required placeholder="Smjena, plata ili dogovor, broj telefona..."></textarea>
+          <label for="adTitle" id="lblTitle"></label>
+          <input id="adTitle" type="text" required />
+        </div>
+        <div class="field">
+          <label for="adInfo" id="lblInfo"></label>
+          <textarea id="adInfo" rows="3" required></textarea>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="submit" class="btn-add">Objavi oglas</button>
-          <button type="button" class="btn-sec" onclick="toggleForm()">Otkaži</button>
+          <button type="submit" class="btn-add" id="btnPublish"></button>
+          <button type="button" class="btn-sec" id="btnCancel" onclick="toggleForm()"></button>
         </div>
       </form>
     </section>
 
-    <div class="filters" role="tablist" aria-label="Filter rubrika">
-      <button class="active" onclick="setType('sve', this)">Sve</button>
-      <button onclick="setType('firma', this)">Firme</button>
-      <button onclick="setType('majstor', this)">Usluge</button>
+    <div class="filters" role="tablist">
+      <button type="button" class="active" id="tabSve" onclick="setType('sve', this)"></button>
+      <button type="button" id="tabFirma" onclick="setType('firma', this)"></button>
+      <button type="button" id="tabMajstor" onclick="setType('majstor', this)"></button>
     </div>
 
     <div class="city-bar" id="cityBar" style="display:none;">
-      <select id="citySelect" onchange="setCity(this.value)">
-        <option value="svi">Svi gradovi (Crna Gora)</option>
-      </select>
+      <select id="citySelect" onchange="setCity(this.value)"></select>
     </div>
 
     <div id="list"></div>
+
+    <section class="box msg-section">
+      <h2 style="margin:0;font-size:17px;" id="msgTitle"></h2>
+      <p class="msg-note" id="msgNote"></p>
+      <form onsubmit="sendMessage(event)">
+        <div class="field">
+          <label for="msgAuthor" id="lblAuthor"></label>
+          <input id="msgAuthor" type="text" required />
+        </div>
+        <div class="field">
+          <label for="msgText" id="lblMsg"></label>
+          <textarea id="msgText" rows="2" required></textarea>
+        </div>
+        <button type="submit" class="btn-sec" id="btnSendMsg"></button>
+        <div class="msg-status" id="msgStatus"></div>
+      </form>
+      <div id="msgList"></div>
+    </section>
   </main>
 
   <script>
-    const STORAGE_KEY = 'monteposao_ads_v1';
+    const ADS_KEY = 'monteposao_ads_v2';
+    const MSG_KEY = 'monteposao_msgs_v1';
+    const LANG_KEY = 'monteposao_lang_v1';
+
+    const I18N = {
+      cg: {
+        desc: 'Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.',
+        addTop: '+ Dodaj oglas',
+        formTitle: 'Novi oglas',
+        lblType: 'Rubrika',
+        optFirma: 'Firma traži radnika',
+        optMajstor: 'Nudi uslugu',
+        lblCity: 'Grad (opština)',
+        lblAdLang: 'Jezik oglasa',
+        lblTitle: 'Naslov oglasa',
+        phTitle: 'npr. Električar održavanja ili Servis elektronike',
+        lblInfo: 'Opis i način kontakta (bez ličnog broja sajta)',
+        phInfo: 'Smjena, dogovor, e-mail, WhatsApp ili poruka...',
+        publish: 'Objavi oglas',
+        cancel: 'Otkaži',
+        tabSve: 'Sve',
+        tabFirma: 'Firme',
+        tabMajstor: 'Usluge',
+        allCities: 'Svi gradovi (Crna Gora)',
+        empty: 'Trenutno nema oglasa za izabrani grad i rubriku.',
+        badgeFirma: 'Firma traži radnika',
+        badgeMajstor: 'Nudi uslugu',
+        msgTitle: 'Poruke, pitanja i sugestije',
+        msgNote: 'Pošalji pitanje ili prijedlog direktno na sajtu. (Na GitHub Pages-u se lokalni test unosi čuvaju u ovom pregledaču dok se ne poveže baza.)',
+        lblAuthor: 'Ime ili nadimak',
+        phAuthor: 'npr. Marko / Guest',
+        lblMsg: 'Poruka ili sugestija',
+        phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
+        btnSendMsg: 'Pošalji poruku',
+        msgSent: 'Poruka je sačuvana.',
+        msgsHeading: 'Sačuvane poruke (ovaj uređaj)'
+      },
+      en: {
+        desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
+        addTop: '+ Post ad',
+        formTitle: 'New listing',
+        lblType: 'Category',
+        optFirma: 'Company hiring',
+        optMajstor: 'Offering service',
+        lblCity: 'City (municipality)',
+        lblAdLang: 'Listing language',
+        lblTitle: 'Listing title',
+        phTitle: 'e.g. Maintenance Electrician or PLC Repair',
+        lblInfo: 'Details & contact method',
+        phInfo: 'Shift, terms, email, WhatsApp, or note...',
+        publish: 'Publish listing',
+        cancel: 'Cancel',
+        tabSve: 'All',
+        tabFirma: 'Companies',
+        tabMajstor: 'Services',
+        allCities: 'All cities (Montenegro)',
+        empty: 'No listings found for the selected city and category.',
+        badgeFirma: 'Company hiring',
+        badgeMajstor: 'Offering service',
+        msgTitle: 'Messages, questions & suggestions',
+        msgNote: 'Send a question or suggestion on site. (On GitHub Pages, local test entries stay in this browser until a database is connected.)',
+        lblAuthor: 'Name or nickname',
+        phAuthor: 'e.g. Alex / Guest',
+        lblMsg: 'Message or suggestion',
+        phMsg: 'Write a question, city request, or feedback...',
+        btnSendMsg: 'Send message',
+        msgSent: 'Message saved.',
+        msgsHeading: 'Saved messages (this device)'
+      }
+    };
 
     const cities = [
       'Andrijevica', 'Bar', 'Berane', 'Bijelo Polje', 'Budva',
@@ -230,20 +371,25 @@
     ];
 
     const defaultAds = [
-      { type: 'firma', title: 'Električar / održavanje pogona', city: 'Podgorica', info: 'Dnevna smjena, stabilan angažman' },
-      { type: 'majstor', title: 'Dijagnostika i popravka elektronike / PLC', city: 'Danilovgrad', info: 'Terenski dogovor, kontakt telefon' }
+      { type: 'firma', city: 'Podgorica', lang: 'CG/EN', title: 'Električar / održavanje pogona', info: 'Dnevna smjena, stabilan angažman' },
+      { type: 'majstor', city: 'Danilovgrad', lang: 'CG', title: 'Dijagnostika i popravka elektronike / PLC', info: 'Terenski dogovor, upit preko poruka' },
+      { type: 'firma', city: 'Budva', lang: 'EN', title: 'Seasonal HVAC & Maintenance Tech', info: 'Accommodation options, English/CG welcome' }
     ];
 
-    function loadAds() {
+    function loadJson(key, fallback) {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return Array.isArray(saved) && saved.length ? saved : defaultAds;
+        const data = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(data) ? data : fallback;
       } catch {
-        return defaultAds;
+        return fallback;
       }
     }
 
-    let ads = loadAds();
+    let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'cg';
+    let ads = loadJson(ADS_KEY, defaultAds);
+    if (!ads.length) ads = defaultAds;
+    let messages = loadJson(MSG_KEY, []);
+
     let currentType = 'sve';
     let currentCity = 'svi';
 
@@ -251,17 +397,73 @@
     const adCity = document.getElementById('adCity');
     const cityBar = document.getElementById('cityBar');
 
-    cities.forEach(city => {
-      const optFilter = document.createElement('option');
-      optFilter.value = city;
-      optFilter.textContent = city;
-      citySelect.appendChild(optFilter);
+    function populateCities() {
+      const t = I18N[currentLang];
+      const prevFilter = currentCity;
+      const prevForm = adCity.value || 'Podgorica';
 
-      const optForm = document.createElement('option');
-      optForm.value = city;
-      optForm.textContent = city;
-      adCity.appendChild(optForm);
-    });
+      citySelect.innerHTML = `<option value="svi">${t.allCities}</option>`;
+      adCity.innerHTML = '';
+
+      cities.forEach(city => {
+        const o1 = document.createElement('option');
+        o1.value = city;
+        o1.textContent = city;
+        citySelect.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = city;
+        o2.textContent = city;
+        adCity.appendChild(o2);
+      });
+
+      citySelect.value = prevFilter;
+      adCity.value = prevForm;
+    }
+
+    function applyI18n() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'sr';
+      document.getElementById('btnCg').classList.toggle('active', currentLang === 'cg');
+      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
+
+      document.getElementById('siteDesc').textContent = t.desc;
+      document.getElementById('btnAddTop').textContent = t.addTop;
+      document.getElementById('formTitle').textContent = t.formTitle;
+      document.getElementById('lblType').textContent = t.lblType;
+      document.getElementById('optFirma').textContent = t.optFirma;
+      document.getElementById('optMajstor').textContent = t.optMajstor;
+      document.getElementById('lblCity').textContent = t.lblCity;
+      document.getElementById('lblAdLang').textContent = t.lblAdLang;
+      document.getElementById('lblTitle').textContent = t.lblTitle;
+      document.getElementById('adTitle').placeholder = t.phTitle;
+      document.getElementById('lblInfo').textContent = t.lblInfo;
+      document.getElementById('adInfo').placeholder = t.phInfo;
+      document.getElementById('btnPublish').textContent = t.publish;
+      document.getElementById('btnCancel').textContent = t.cancel;
+
+      document.getElementById('tabSve').textContent = t.tabSve;
+      document.getElementById('tabFirma').textContent = t.tabFirma;
+      document.getElementById('tabMajstor').textContent = t.tabMajstor;
+
+      document.getElementById('msgTitle').textContent = t.msgTitle;
+      document.getElementById('msgNote').textContent = t.msgNote;
+      document.getElementById('lblAuthor').textContent = t.lblAuthor;
+      document.getElementById('msgAuthor').placeholder = t.phAuthor;
+      document.getElementById('lblMsg').textContent = t.lblMsg;
+      document.getElementById('msgText').placeholder = t.phMsg;
+      document.getElementById('btnSendMsg').textContent = t.btnSendMsg;
+
+      populateCities();
+      renderAds();
+      renderMessages();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      applyI18n();
+    }
 
     function toggleForm() {
       const box = document.getElementById('addFormBox');
@@ -273,45 +475,17 @@
       const newAd = {
         type: document.getElementById('adType').value,
         city: document.getElementById('adCity').value,
+        lang: document.getElementById('adLang').value,
         title: document.getElementById('adTitle').value.trim(),
         info: document.getElementById('adInfo').value.trim()
       };
       if (!newAd.title || !newAd.info) return;
 
       ads = [newAd, ...ads];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ads));
+      localStorage.setItem(ADS_KEY, JSON.stringify(ads));
       e.target.reset();
       toggleForm();
-      render();
-    }
-
-    function render() {
-      const filtered = ads.filter(a => {
-        const matchType = currentType === 'sve' || a.type === currentType;
-        const matchCity = currentCity === 'svi' || a.city === currentCity;
-        return matchType && matchCity;
-      });
-
-      const listEl = document.getElementById('list');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">Trenutno nema oglasa za izabrani grad i rubriku.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(a => {
-        const badgeClass = a.type === 'firma' ? 'firma' : 'majstor';
-        const badgeText = a.type === 'firma' ? 'Firma traži radnika' : 'Nudi uslugu';
-        return `
-          <article class="card">
-            <div class="card-top">
-              <span class="badge ${badgeClass}">${badgeText}</span>
-              <span class="badge">${a.city}</span>
-            </div>
-            <h2 class="card-title">${a.title}</h2>
-            <p class="card-info">${a.info}</p>
-          </article>
-        `;
-      }).join('');
+      renderAds();
     }
 
     function setType(type, btn) {
@@ -326,15 +500,80 @@
       } else {
         cityBar.style.display = 'block';
       }
-      render();
+      renderAds();
     }
 
     function setCity(city) {
       currentCity = city;
-      render();
+      renderAds();
     }
 
-    render();
+    function renderAds() {
+      const t = I18N[currentLang];
+      const filtered = ads.filter(a => {
+        const matchType = currentType === 'sve' || a.type === currentType;
+        const matchCity = currentCity === 'svi' || a.city === currentCity;
+        return matchType && matchCity;
+      });
+
+      const listEl = document.getElementById('list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">${t.empty}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => {
+        const badgeClass = a.type === 'firma' ? 'firma' : 'majstor';
+        const badgeText = a.type === 'firma' ? t.badgeFirma : t.badgeMajstor;
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span class="badge">${a.city}</span>
+              <span class="badge lang">${a.lang || 'CG'}</span>
+            </div>
+            <h2 class="card-title">${escapeHtml(a.title)}</h2>
+            <p class="card-info">${escapeHtml(a.info)}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const author = document.getElementById('msgAuthor').value.trim();
+      const text = document.getElementById('msgText').value.trim();
+      if (!author || !text) return;
+
+      messages = [{ author, text, lang: currentLang.toUpperCase(), at: new Date().toLocaleString() }, ...messages];
+      localStorage.setItem(MSG_KEY, JSON.stringify(messages));
+      e.target.reset();
+      document.getElementById('msgStatus').textContent = I18N[currentLang].msgSent;
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const el = document.getElementById('msgList');
+      if (!messages.length) {
+        el.innerHTML = '';
+        return;
+      }
+      const t = I18N[currentLang];
+      el.innerHTML = `<div class="msg-note" style="margin-top:12px;"><strong>${t.msgsHeading}:</strong></div>` +
+        messages.slice(0, 10).map(m =>
+          `<div class="msg-item"><strong>${escapeHtml(m.author)}</strong> <span class="badge lang">${m.lang || 'CG'}</span><div style="margin-top:4px;">${escapeHtml(m.text)}</div></div>`
+        ).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    applyI18n();
   </script>
 </body>
 </html>
