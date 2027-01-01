@@ -32,20 +32,20 @@
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.6'%3E%3Cpath d='M18 72l26-26'/%3E%3Ccircle cx='47' cy='43' r='7'/%3E%3Cpath d='M104 28h34v22h-34z'/%3E%3Cpath d='M112 36h18M112 43h12'/%3E%3Ccircle cx='126' cy='72' r='10'/%3E%3C/g%3E%3C/svg%3E");
       color: #fff;
       border-radius: 16px;
-      padding: 14px 16px 16px;
+      padding: 16px;
       margin-bottom: 12px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
     .lang-bar {
       display: flex;
-      justify-content: flex-end;
+      justify-content: flex-start;
       gap: 4px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
+      flex-wrap: nowrap;
+      margin-top: 8px;
     }
-    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-    .hero .muted { color: rgba(255, 255, 255, 0.88); font-size: 14px; margin: 6px 0 0; max-width: 560px; }
+    .hero .muted { color: rgba(255, 255, 255, 0.88); font-size: 14px; margin: 10px 0 0; max-width: 560px; }
     .muted { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button, select, input, textarea {
@@ -139,6 +139,7 @@
 <body>
   <div class="wrap">
     <div class="hero">
+      <h1>MontePosao</h1>
       <div class="lang-bar" aria-label="Language switcher">
         <button id="btnCg" class="lang-btn active" type="button" title="Crnogorski" onclick="setLang('cg')">
           <svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#d32f2f"/><rect x="1.2" y="1.2" width="21.6" height="13.6" fill="none" stroke="#d4af37" stroke-width="1.6"/><circle cx="12" cy="8" r="3.4" fill="#d4af37"/></svg>
@@ -160,20 +161,7 @@
           <svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#dc2626"/><circle cx="10" cy="8" r="4" fill="#fff"/><circle cx="11.3" cy="8" r="3.2" fill="#dc2626"/></svg>
           <span>TR</span>
         </button>
-        <button id="btnBs" class="lang-btn" type="button" title="Bosanski" onclick="setLang('bs')">
-          <svg class="flag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#1d4ed8"/><polygon points="7,0 24,0 24,16" fill="#facc15"/></svg>
-          <span>BS</span>
-        </button>
-        <button id="btnHr" class="lang-btn" type="button" title="Hrvatski" onclick="setLang('hr')">
-          <svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.4" y="0" fill="#dc2626"/><rect width="24" height="5.3" y="5.3" fill="#fff"/><rect width="24" height="5.4" y="10.6" fill="#2563eb"/></svg>
-          <span>HR</span>
-        </button>
-        <button id="btnSr" class="lang-btn" type="button" title="Srpski" onclick="setLang('sr')">
-          <svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.4" y="0" fill="#dc2626"/><rect width="24" height="5.3" y="5.3" fill="#2563eb"/><rect width="24" height="5.4" y="10.6" fill="#fff"/></svg>
-          <span>SR</span>
-        </button>
       </div>
-      <h1>MontePosao</h1>
       <p id="siteDesc" class="muted">Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.</p>
     </div>
 
@@ -257,46 +245,41 @@
       'Tivat', 'Tuzi', 'Ulcinj', 'Zeta', 'Žabljak'
     ];
 
-    const BASE_CG = {
-      desc: 'Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.',
-      addTop: '+ Dodaj oglas',
-      formTitle: 'Novi oglas',
-      lblType: 'Rubrika',
-      optFirma: 'Firme oglasi (traže radnika)',
-      optMajstor: 'Usluge oglasi (nude uslugu)',
-      lblCity: 'Grad (opština)',
-      lblTitle: 'Naslov oglasa',
-      phTitle: 'npr. Električar održavanja ili Servis elektronike',
-      lblInfo: 'Opis i način kontakta (bez ličnog broja na sajtu)',
-      phInfo: 'Smjena, dogovor, e-mail, WhatsApp ili poruka...',
-      publish: 'Pošalji oglas',
-      cancel: 'Otkaži',
-      tabSve: 'Svi oglasi',
-      tabFirma: 'Firme oglasi',
-      tabMajstor: 'Usluge oglasi',
-      allCities: 'Svi gradovi (Crna Gora)',
-      empty: 'Trenutno nema odobrenih oglasa za izabrani grad i rubriku.',
-      badgeFirma: 'Firme oglas',
-      badgeMajstor: 'Usluge oglas',
-      adSent: 'Oglas je poslat na odobrenje. Pojaviće se čim ga odobriš u Supabase bazi.',
-      adErr: 'Greška pri slanju oglasa. Provjeri ključ i RLS politike.',
-      msgTitle: 'Poruke, pitanja i sugestije',
-      msgNote: 'Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).',
-      lblAuthor: 'Ime ili nadimak',
-      phAuthor: 'npr. Marko / Guest',
-      lblMsg: 'Poruka ili sugestija',
-      phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
-      btnSendMsg: 'Pošalji poruku',
-      msgSent: 'Poruka je poslata u bazu.',
-      msgErr: 'Greška pri slanju poruke.',
-      msgsHeading: 'Poslate na ovom uređaju'
-    };
-
     const I18N = {
-      cg: BASE_CG,
-      bs: BASE_CG,
-      hr: BASE_CG,
-      sr: BASE_CG,
+      cg: {
+        desc: 'Lokalna platforma za poslove, firme i majstore u Crnoj Gori — otvorena i za strance.',
+        addTop: '+ Dodaj oglas',
+        formTitle: 'Novi oglas',
+        lblType: 'Rubrika',
+        optFirma: 'Firme oglasi (traže radnika)',
+        optMajstor: 'Usluge oglasi (nude uslugu)',
+        lblCity: 'Grad (opština)',
+        lblTitle: 'Naslov oglasa',
+        phTitle: 'npr. Električar održavanja ili Servis elektronike',
+        lblInfo: 'Opis i način kontakta (bez ličnog broja na sajtu)',
+        phInfo: 'Smjena, dogovor, e-mail, WhatsApp ili poruka...',
+        publish: 'Pošalji oglas',
+        cancel: 'Otkaži',
+        tabSve: 'Svi oglasi',
+        tabFirma: 'Firme oglasi',
+        tabMajstor: 'Usluge oglasi',
+        allCities: 'Svi gradovi (Crna Gora)',
+        empty: 'Trenutno nema odobrenih oglasa za izabrani grad i rubriku.',
+        badgeFirma: 'Firme oglas',
+        badgeMajstor: 'Usluge oglas',
+        adSent: 'Oglas je poslat na odobrenje. Pojaviće se čim ga odobriš u Supabase bazi.',
+        adErr: 'Greška pri slanju oglasa. Provjeri ključ i RLS politike.',
+        msgTitle: 'Poruke, pitanja i sugestije',
+        msgNote: 'Poruke idu direktno u Supabase bazu (ti ih čitaš u Table Editoru).',
+        lblAuthor: 'Ime ili nadimak',
+        phAuthor: 'npr. Marko / Guest',
+        lblMsg: 'Poruka ili sugestija',
+        phMsg: 'Napiši pitanje, predlog za grad ili ispravku...',
+        btnSendMsg: 'Pošalji poruku',
+        msgSent: 'Poruka je poslata u bazu.',
+        msgErr: 'Greška pri slanju poruke.',
+        msgsHeading: 'Poslate na ovom uređaju'
+      },
       en: {
         desc: 'Local job board, companies, and skilled trades in Montenegro — open to locals and expats.',
         addTop: '+ Post ad',
@@ -464,7 +447,7 @@
     const byId = (id) => document.getElementById(id);
 
     function fillCities() {
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       const selFilter = byId('citySelect');
       const selForm = byId('adCity');
       if (selFilter) {
@@ -480,7 +463,7 @@
     }
 
     function applyTexts() {
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       const map = {
         siteDesc: t.desc, btnAddTop: t.addTop, formTitle: t.formTitle, lblType: t.lblType,
         optFirma: t.optFirma, optMajstor: t.optMajstor, lblCity: t.lblCity,
@@ -505,7 +488,7 @@
     function renderAds() {
       const list = byId('list');
       if (!list) return;
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       const rows = ads.filter((a) =>
         (typeFilter === 'sve' || a.type === typeFilter) &&
         (cityFilter === 'svi' || a.city === cityFilter)
@@ -531,7 +514,7 @@
       const el = byId('msgList');
       if (!el) return;
       if (!msgs.length) { el.innerHTML = ''; return; }
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       el.innerHTML = `<div class="msg-note" style="margin-top:12px;"><strong>${esc(t.msgsHeading)}:</strong></div>` +
         msgs.slice(0, 5).map((m) =>
           `<div class="msg-item"><strong>${esc(m.author)}</strong> <span class="badge lang">${esc(m.lang || 'CG')}</span><div style="margin-top:4px;">${esc(m.text)}</div></div>`
@@ -565,7 +548,7 @@
 
     window.addAd = async (e) => {
       e.preventDefault();
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       const body = {
         type: byId('adType').value,
         city: byId('adCity').value,
@@ -588,7 +571,7 @@
 
     window.sendMessage = async (e) => {
       e.preventDefault();
-      const t = I18N[lang] || BASE_CG;
+      const t = I18N[lang] || I18N.cg;
       const author = byId('msgAuthor').value.trim();
       const text = byId('msgText').value.trim();
       if (!author || !text) return;
