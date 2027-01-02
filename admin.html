@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MontePosao — Admin</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --ok: #0f766e;
+      --gold: #b45309;
+      --del: #b91c1c;
+      --line: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .box {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    input, button {
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    input { width: 100%; margin-bottom: 8px; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      color: #fff;
+      background: #0f172a;
+    }
+    .btn-full { width: 100%; }
+    .btn-ok { background: var(--ok); }
+    .btn-gold { background: var(--gold); }
+    .btn-del { background: var(--del); }
+    .btn-ghost { background: #e2e8f0; color: var(--ink); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tabs button { background: #e2e8f0; color: var(--ink); font-size: 13px; padding: 8px 6px; }
+    .tabs button.active { background: #0f172a; color: #fff; }
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin-right: 4px;
+    }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.approved { background: #dcfce7; color: #166534; }
+    .badge.feat { background: #fde68a; color: #78350f; }
+    .info { white-space: pre-wrap; font-size: 14px; color: #334155; margin: 6px 0 0; }
+    .err { color: var(--del); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+    .ok { color: var(--ok); font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginBox" class="box">
+      <h1>MontePosao Admin</h1>
+      <p class="muted">Prijavi se svojim Supabase Auth nalogom.</p>
+      <form onsubmit="login(event)">
+        <input id="email" type="email" placeholder="Admin e-mail" required />
+        <input id="password" type="password" placeholder="Lozinka" required />
+        <button class="btn-ok btn-full" type="submit">Prijavi se</button>
+      </form>
+      <div id="loginMsg" class="err"></div>
+    </div>
+
+    <div id="appBox" style="display:none;">
+      <div class="box top-row">
+        <div>
+          <h1 style="margin:0;">Admin panel</h1>
+          <div id="statusMsg" class="muted" style="margin:2px 0 0;"></div>
+        </div>
+        <button class="btn-ghost" type="button" onclick="logout()">Odjavi se</button>
+      </div>
+
+      <div class="tabs">
+        <button id="tPending" class="active" type="button" onclick="setTab('pending', this)">Na čekanju</button>
+        <button id="tApproved" type="button" onclick="setTab('approved', this)">Odobreni</button>
+        <button id="tAll" type="button" onclick="setTab('all', this)">Svi</button>
+      </div>
+
+      <div id="adsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://uxoihodooftnrkmwnbkp.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4b2lob2Rvb2Z0bnJrbXduYmtwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3OTA3MjEsImV4cCI6MjExNDM2NjcyMX0.NS0mx8fOkP6HpVhXcrwBWp1ywHvneUdETA5ShHNRvZI';
+    const SESSION_KEY = 'monteposao_admin_token';
+
+    let token = localStorage.getItem(SESSION_KEY) || '';
+    let currentTab = 'pending';
+    let ads = [];
+
+    const byId = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    function authHeaders(json = true) {
+      const h = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${token || SUPABASE_KEY}`
+      };
+      if (json) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    async function login(e) {
+      e.preventDefault();
+      byId('loginMsg').textContent = '';
+      try {
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: byId('email').value.trim(),
+            password: byId('password').value
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error_description || data.msg || `HTTP ${r.status}`);
+        token = data.access_token;
+        localStorage.setItem(SESSION_KEY, token);
+        showApp();
+      } catch (err) {
+        byId('loginMsg').textContent = `Greška prijave: ${err.message}`;
+      }
+    }
+
+    function logout() {
+      token = '';
+      localStorage.removeItem(SESSION_KEY);
+      byId('appBox').style.display = 'none';
+      byId('loginBox').style.display = 'block';
+    }
+
+    function showApp() {
+      byId('loginBox').style.display = 'none';
+      byId('appBox').style.display = 'block';
+      loadAds();
+    }
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    async function loadAds() {
+      byId('statusMsg').textContent = 'Učitavanje...';
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/ads?select=*&order=created_at.desc`, {
+          headers: authHeaders(false)
+        });
+        if (r.status === 401) {
+          logout();
+          byId('loginMsg').textContent = 'Sesija je istekla. Prijavi se ponovo.';
+          return;
+        }
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+        ads = await r.json();
+        byId('statusMsg').textContent = `Ukupno oglasa: ${ads.length}`;
+        render();
+      } catch (err) {
+        byId('statusMsg').textContent = `Greška: ${err.message}`;
+      }
+    }
+
+    async function updateAd(id, patch) {
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/ads?id=eq.${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: authHeaders(true),
+          body: JSON.stringify(patch)
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+        await loadAds();
+      } catch (err) {
+        alert(`Greška: ${err.message}`);
+      }
+    }
+
+    async function deleteAd(id) {
+      if (!confirm('Obrisati ovaj oglas trajno?')) return;
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/ads?id=eq.${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: authHeaders(false)
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+        await loadAds();
+      } catch (err) {
+        alert(`Greška: ${err.message}`);
+      }
+    }
+
+    function render() {
+      const list = byId('adsList');
+      const rows = currentTab === 'all' ? ads : ads.filter((a) => a.status === currentTab);
+      if (!rows.length) {
+        list.innerHTML = `<div class="box muted">Nema oglasa u ovoj rubrici.</div>`;
+        return;
+      }
+      list.innerHTML = rows.map((a) => `
+        <div class="box">
+          <div style="margin-bottom:6px;">
+            <span class="badge ${esc(a.status)}">${esc(a.status)}</span>
+            ${a.featured ? '<span class="badge feat">ISTAKNUT</span>' : ''}
+            <span class="badge">${esc(a.city || '')}</span>
+          </div>
+          <strong>${esc(a.title)}</strong>
+          <div class="info">${esc(a.info)}</div>
+          <div class="actions">
+            ${a.status !== 'approved'
+              ? `<button class="btn-ok" type="button" onclick="updateAd('${esc(a.id)}', {status:'approved'})">Odobri</button>`
+              : `<button class="btn-ghost" type="button" onclick="updateAd('${esc(a.id)}', {status:'pending'})">Vrati na pending</button>`}
+            <button class="btn-gold" type="button" onclick="updateAd('${esc(a.id)}', {featured:${!a.featured}})">${a.featured ? 'Ukloni istaknut' : 'Istakni'}</button>
+            <button class="btn-del" style="grid-column: span 2;" type="button" onclick="deleteAd('${esc(a.id)}')">Obriši</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (token) showApp();
+  </script>
+</body>
+</html>
