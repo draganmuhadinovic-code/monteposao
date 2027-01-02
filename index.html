@@ -237,7 +237,15 @@
   <div class="wrap">
     <div class="hero">
       <div class="top-search" role="search">
-        <input id="searchInput" type="search" oninput="setSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAds();}" />
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();renderAds();}"
+        />
         <button id="btnClearSearch" class="icon-btn" type="button" onclick="clearSearch()" title="Clear">✕</button>
         <button id="btnFocusSearch" class="icon-btn lens" type="button" onclick="focusSearch()" aria-label="Search">🔍</button>
       </div>
@@ -400,6 +408,7 @@
   (() => {
     const SUPABASE_URL = 'https://uxoihodooftnrkmwnbkp.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4b2lob2Rvb2Z0bnJrbXduYmtwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3OTA3MjEsImV4cCI6MjExNDM2NjcyMX0.NS0mx8fOkP6HpVhXcrwBWp1ywHvneUdETA5ShHNRvZI';
+    const NOTIFY_EMAIL = 'muhadinovicdragan@gmail.com';
 
     const LANG_KEY = 'monteposao_lang_v1';
     const MSG_KEY = 'monteposao_msgs_v1';
@@ -606,9 +615,12 @@
 
     const norm = (s) => String(s ?? '')
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd');
+      .replace(/[čć]/g, 'c')
+      .replace(/đ/g, 'd')
+      .replace(/š/g, 's')
+      .replace(/ž/g, 'z')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     const readJson = (k, fb) => {
       try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : fb; }
@@ -715,7 +727,7 @@
       const list = byId('list');
       if (!list) return;
       const t = I18N[lang] || I18N.cg;
-      const needle = norm(searchQuery).trim();
+      const needle = norm(searchQuery);
 
       const rows = ads
         .filter((a) => isNotExpired(a))
@@ -866,6 +878,21 @@
           const txt = await r.text();
           throw new Error(`HTTP ${r.status}: ${txt}`);
         }
+
+        const adminUrl = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}admin.html`;
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(NOTIFY_EMAIL)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `MontePosao — Novi oglas: ${finalTitle}`,
+            Naslov: finalTitle,
+            Grad: body.city,
+            Rubrika: adType === 'firma' ? 'Firme oglas' : 'Usluge oglas',
+            Opis: finalInfo,
+            Admin_panel: adminUrl
+          })
+        }).catch(() => {});
+
         e.target.reset();
         window.updateFormFields();
         window.toggleForm();
@@ -896,6 +923,12 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      const searchEl = byId('searchInput');
+      if (searchEl) {
+        ['input', 'keyup', 'change', 'search'].forEach((ev) => {
+          searchEl.addEventListener(ev, () => setSearch(searchEl.value));
+        });
+      }
       applyTexts();
       loadAds();
     });
