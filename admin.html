@@ -105,7 +105,15 @@
       </div>
 
       <div class="search-row">
-        <input id="searchInput" type="search" placeholder="Pretraži oglase (naslov, firma, grad, e-mail...)" oninput="setSearch(this.value)" />
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Pretraži oglase (naslov, firma, grad, e-mail...)"
+        />
         <button class="btn-ghost" type="button" onclick="clearSearch()">✕</button>
       </div>
 
@@ -136,9 +144,12 @@
 
     const norm = (s) => String(s ?? '')
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd');
+      .replace(/[čć]/g, 'c')
+      .replace(/đ/g, 'd')
+      .replace(/š/g, 's')
+      .replace(/ž/g, 'z')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     function authHeaders(json = true) {
       const h = {
@@ -210,8 +221,19 @@
 
     function clearSearch() {
       searchQuery = '';
-      if (byId('searchInput')) byId('searchInput').value = '';
+      const el = byId('searchInput');
+      if (el) el.value = '';
       render();
+    }
+
+    window.setSearch = setSearch;
+    window.clearSearch = clearSearch;
+
+    const searchEl = byId('searchInput');
+    if (searchEl) {
+      ['input', 'keyup', 'change', 'search'].forEach((ev) => {
+        searchEl.addEventListener(ev, () => setSearch(searchEl.value));
+      });
     }
 
     async function loadAds() {
@@ -272,13 +294,13 @@
 
     function render() {
       const list = byId('adsList');
-      const needle = norm(searchQuery).trim();
+      const needle = norm(searchQuery);
 
       const rows = ads
         .filter((a) => currentTab === 'all' || a.status === currentTab)
         .filter((a) => {
           if (!needle) return true;
-          const hay = norm(`${a.title || ''} ${a.info || ''} ${a.city || ''} ${a.type || ''} ${a.status || ''}`);
+          const hay = norm(`${a.title || ''} ${a.company || ''} ${a.info || ''} ${a.city || ''} ${a.type || ''} ${a.status || ''}`);
           return hay.includes(needle);
         });
 
