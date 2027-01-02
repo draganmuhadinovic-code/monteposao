@@ -231,6 +231,75 @@
       line-height: 1.5;
       color: var(--muted);
     }
+
+    /* Fullscreen prikaz oglasa */
+    .ad-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0;
+    }
+    .ad-modal-backdrop.open { display: flex; }
+    .ad-modal-sheet {
+      width: 100%;
+      max-width: 780px;
+      height: 100dvh;
+      background: #fff;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 780px) {
+      .ad-modal-backdrop { padding: 18px; align-items: center; }
+      .ad-modal-sheet {
+        height: auto;
+        max-height: 92dvh;
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.4);
+      }
+    }
+    .ad-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #0f172a, #0f766e);
+      color: #fff;
+      flex: 0 0 auto;
+    }
+    .ad-modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 10px;
+      font-size: 16px;
+      padding: 0 10px;
+    }
+    .ad-modal-body {
+      padding: 18px 16px 28px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    .ad-modal-body .card-title { font-size: 24px; margin-bottom: 12px; }
+    .ad-modal-body .card-info { font-size: 16px; line-height: 1.6; color: #1e293b; }
+    .ad-modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 0 0 auto;
+    }
   </style>
 </head>
 <body>
@@ -404,6 +473,17 @@
     </footer>
   </div>
 
+  <div id="adModal" class="ad-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAdModal();">
+    <div class="ad-modal-sheet">
+      <div class="ad-modal-head">
+        <strong>MontePosao — Oglas</strong>
+        <button class="ad-modal-close" type="button" aria-label="Zatvori" onclick="closeAdModal()">✕</button>
+      </div>
+      <div id="adModalBody" class="ad-modal-body"></div>
+      <div id="adModalFoot" class="ad-modal-foot"></div>
+    </div>
+  </div>
+
   <script>
   (() => {
     const SUPABASE_URL = 'https://uxoihodooftnrkmwnbkp.supabase.co';
@@ -458,6 +538,7 @@
         lblCompany: 'Naziv firme', phCompany: 'npr. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail za prijem CV-a (opciono)', phCvEmail: 'npr. posao@firma.me',
         btnSendCv: 'Pošalji CV / Prijavi se', btnCopyLink: 'Kopiraj link oglasa', copied: 'Link kopiran',
+        btnOpenFull: 'Otvori preko cijelog ekrana', btnAllAds: 'Svi oglasi',
         cvSubject: 'Prijava na oglas',
         lblServiceMode: 'Vrsta usluge', optTrazim: 'Tražim uslugu', optNudim: 'Nudim uslugu',
         lblTrade: 'Zanimanje / usluga', lblCity: 'Grad (opština)', lblTitle: 'Naslov oglasa',
@@ -491,6 +572,7 @@
         lblCompany: 'Company name', phCompany: 'e.g. Elektro Mont d.o.o.',
         lblCvEmail: 'Email for receiving CVs (optional)', phCvEmail: 'e.g. jobs@company.me',
         btnSendCv: 'Send CV / Apply', btnCopyLink: 'Copy ad link', copied: 'Link copied',
+        btnOpenFull: 'Open fullscreen', btnAllAds: 'All ads',
         cvSubject: 'Job application',
         lblServiceMode: 'Service type', optTrazim: 'Looking for service', optNudim: 'Offering service',
         lblTrade: 'Trade / service', lblCity: 'City (municipality)', lblTitle: 'Listing title',
@@ -524,6 +606,7 @@
         lblCompany: 'Название компании', phCompany: 'напр. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail для резюме (необязательно)', phCvEmail: 'напр. hr@company.me',
         btnSendCv: 'Отправить резюме', btnCopyLink: 'Копировать ссылку', copied: 'Скопировано',
+        btnOpenFull: 'На весь экран', btnAllAds: 'Все объявления',
         cvSubject: 'Отклик на вакансию',
         lblServiceMode: 'Тип услуги', optTrazim: 'Ищу услугу', optNudim: 'Предлагаю услугу',
         lblTrade: 'Специальность / услуга', lblCity: 'Город (муниципалитет)', lblTitle: 'Заголовок объявления',
@@ -555,6 +638,7 @@
         lblCompany: 'Назва компанії', phCompany: 'напр. Elektro Mont d.o.o.',
         lblCvEmail: 'E-mail для резюме (необов’язково)', phCvEmail: 'напр. hr@company.me',
         btnSendCv: 'Надіслати резюме', btnCopyLink: 'Копіювати посилання', copied: 'Скопійовано',
+        btnOpenFull: 'На весь екран', btnAllAds: 'Усі оголошення',
         cvSubject: 'Відгук на вакансію',
         lblServiceMode: 'Тип послуги', optTrazim: 'Шукаю послугу', optNudim: 'Пропоную послугу',
         lblTrade: 'Фах / послуга', lblCity: 'Місто (муніципалітет)', lblTitle: 'Заголовок оголошення',
@@ -585,6 +669,7 @@
         lblCompany: 'Firma adı', phCompany: 'ör. Elektro Mont d.o.o.',
         lblCvEmail: 'CV için e-posta (isteğe bağlı)', phCvEmail: 'ör. ik@firma.me',
         btnSendCv: 'CV Gönder / Başvur', btnCopyLink: 'İlan linkini kopyala', copied: 'Kopyalandı',
+        btnOpenFull: 'Tam ekran aç', btnAllAds: 'Tüm ilanlar',
         cvSubject: 'İş başvurusu',
         lblServiceMode: 'Hizmet türü', optTrazim: 'Hizmet arıyorum', optNudim: 'Hizmet veriyorum',
         lblTrade: 'Meslek / hizmet', lblCity: 'Şehir (belediye)', lblTitle: 'İlan başlığı',
@@ -657,6 +742,81 @@
       if (!ad || !ad.expires_at) return true;
       const exp = Date.parse(ad.expires_at);
       return Number.isNaN(exp) ? true : exp > Date.now();
+    }
+
+    function buildAdHtml(a, isModal = false) {
+      const t = I18N[lang] || I18N.cg;
+      const cvEmail = a.type === 'firma' ? extractCvEmail(a.info) : '';
+      const mailHref = cvEmail
+        ? `mailto:${encodeURIComponent(cvEmail)}?subject=${encodeURIComponent(`${t.cvSubject}: ${a.title}`)}`
+        : '';
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const shareUrl = `${baseUrl}#ad-${encodeURIComponent(a.id || '')}`;
+
+      const badges = `
+        <div class="card-top">
+          ${a.featured ? `<span class="badge featured">${esc(t.badgeFeatured)}</span>` : ''}
+          <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
+          <span class="badge">${esc(a.city)}</span>
+          <span class="badge lang">${esc(a.lang || 'CG')}</span>
+        </div>`;
+
+      if (isModal) {
+        return {
+          body: `${badges}<h2 class="card-title">${esc(a.title)}</h2><p class="card-info">${esc(a.info)}</p>`,
+          foot: `
+            ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
+            <button class="copy-btn" type="button" onclick="copyAdLink('${esc(shareUrl)}', this)">${esc(t.btnCopyLink)}</button>
+            <button class="copy-btn" type="button" onclick="closeAdModal()">${esc(t.btnAllAds)}</button>`
+        };
+      }
+
+      return `
+        <article id="ad-${esc(a.id || '')}" class="card ${a.featured ? 'featured' : ''}">
+          ${badges}
+          <h2 class="card-title">${esc(a.title)}</h2>
+          <p class="card-info">${esc(a.info)}</p>
+          <div class="card-actions">
+            ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
+            <button class="copy-btn" type="button" onclick="openAdModal('${esc(a.id || '')}')">${esc(t.btnOpenFull)}</button>
+            <button class="copy-btn" type="button" onclick="copyAdLink('${esc(shareUrl)}', this)">${esc(t.btnCopyLink)}</button>
+          </div>
+        </article>`;
+    }
+
+    window.openAdModal = (id) => {
+      const ad = ads.find((x) => String(x.id) === String(id));
+      if (!ad) return;
+      const modal = byId('adModal');
+      const body = byId('adModalBody');
+      const foot = byId('adModalFoot');
+      if (!modal || !body || !foot) return;
+      const html = buildAdHtml(ad, true);
+      body.innerHTML = html.body;
+      foot.innerHTML = html.foot;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const targetHash = `#ad-${encodeURIComponent(ad.id)}`;
+      if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
+    };
+
+    window.closeAdModal = () => {
+      const modal = byId('adModal');
+      if (modal) modal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (location.hash && location.hash.startsWith('#ad-')) {
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+      }
+    };
+
+    function checkHashModal() {
+      const m = (location.hash || '').match(/^#ad-(.+)$/);
+      if (m && ads.length) {
+        const id = decodeURIComponent(m[1]);
+        if (ads.some((x) => String(x.id) === String(id))) {
+          window.openAdModal(id);
+        }
+      }
     }
 
     function fillCities() {
@@ -756,29 +916,7 @@
         return;
       }
 
-      const baseUrl = `${location.origin}${location.pathname}`;
-      list.innerHTML = rows.map((a) => {
-        const cvEmail = a.type === 'firma' ? extractCvEmail(a.info) : '';
-        const mailHref = cvEmail
-          ? `mailto:${encodeURIComponent(cvEmail)}?subject=${encodeURIComponent(`${t.cvSubject}: ${a.title}`)}`
-          : '';
-        const shareUrl = `${baseUrl}#ad-${encodeURIComponent(a.id || '')}`;
-        return `
-        <article id="ad-${esc(a.id || '')}" class="card ${a.featured ? 'featured' : ''}">
-          <div class="card-top">
-            ${a.featured ? `<span class="badge featured">${esc(t.badgeFeatured)}</span>` : ''}
-            <span class="badge ${a.type === 'firma' ? 'firma' : 'majstor'}">${esc(a.type === 'firma' ? t.badgeFirma : t.badgeMajstor)}</span>
-            <span class="badge">${esc(a.city)}</span>
-            <span class="badge lang">${esc(a.lang || 'CG')}</span>
-          </div>
-          <h2 class="card-title">${esc(a.title)}</h2>
-          <p class="card-info">${esc(a.info)}</p>
-          <div class="card-actions">
-            ${cvEmail ? `<a class="cv-btn" href="${mailHref}">${esc(t.btnSendCv)}</a>` : ''}
-            <button class="copy-btn" type="button" onclick="copyAdLink('${esc(shareUrl)}', this)">${esc(t.btnCopyLink)}</button>
-          </div>
-        </article>`;
-      }).join('');
+      list.innerHTML = rows.map((a) => buildAdHtml(a, false)).join('');
     }
 
     function renderMsgs() {
@@ -803,6 +941,7 @@
         ads = [];
       }
       renderAds();
+      checkHashModal();
     }
 
     window.setLang = (l) => { lang = VALID_LANGS.includes(l) ? l : 'cg'; localStorage.setItem(LANG_KEY, lang); applyTexts(); };
@@ -937,6 +1076,9 @@
         if (byId('msgStatus')) byId('msgStatus').textContent = `${t.msgErr} (${err?.message || err})`;
       }
     };
+
+    window.addEventListener('hashchange', checkHashModal);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdModal(); });
 
     document.addEventListener('DOMContentLoaded', () => {
       const searchEl = byId('searchInput');
