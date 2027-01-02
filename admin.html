@@ -13,6 +13,7 @@
       --ok: #0f766e;
       --gold: #b45309;
       --del: #b91c1c;
+      --ext: #1d4ed8;
       --line: #cbd5e1;
     }
     * { box-sizing: border-box; }
@@ -40,7 +41,7 @@
       border-radius: 10px;
       border: 1px solid var(--line);
     }
-    input { width: 100%; margin-bottom: 8px; }
+    input { width: 100%; margin-bottom: 8px; background: #fff; color: var(--ink); }
     button {
       cursor: pointer;
       font-weight: 600;
@@ -52,11 +53,16 @@
     .btn-ok { background: var(--ok); }
     .btn-gold { background: var(--gold); }
     .btn-del { background: var(--del); }
+    .btn-ext { background: var(--ext); font-size: 12px; padding: 8px 6px; }
     .btn-ghost { background: #e2e8f0; color: var(--ink); }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .tabs button { background: #e2e8f0; color: var(--ink); font-size: 13px; padding: 8px 6px; }
     .tabs button.active { background: #0f172a; color: #fff; }
+    .search-row { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .search-row input { margin-bottom: 0; flex: 1; }
+    .search-row button { padding: 10px 12px; white-space: nowrap; }
     .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .extend-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .badge {
       display: inline-block;
@@ -70,6 +76,8 @@
     .badge.pending { background: #fef3c7; color: #92400e; }
     .badge.approved { background: #dcfce7; color: #166534; }
     .badge.feat { background: #fde68a; color: #78350f; }
+    .badge.exp { background: #fee2e2; color: #991b1b; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .info { white-space: pre-wrap; font-size: 14px; color: #334155; margin: 6px 0 0; }
     .err { color: var(--del); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
   </style>
@@ -96,6 +104,11 @@
         <button class="btn-ghost" type="button" onclick="logout()">Odjavi se</button>
       </div>
 
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Pretraži oglase (naslov, firma, grad, e-mail...)" oninput="setSearch(this.value)" />
+        <button class="btn-ghost" type="button" onclick="clearSearch()">✕</button>
+      </div>
+
       <div class="tabs">
         <button id="tPending" class="active" type="button" onclick="setTab('pending', this)">Na čekanju</button>
         <button id="tApproved" type="button" onclick="setTab('approved', this)">Odobreni</button>
@@ -113,12 +126,19 @@
 
     let token = localStorage.getItem(SESSION_KEY) || '';
     let currentTab = 'pending';
+    let searchQuery = '';
     let ads = [];
 
     const byId = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
+
+    const norm = (s) => String(s ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
 
     function authHeaders(json = true) {
       const h = {
@@ -127,6 +147,18 @@
       };
       if (json) h['Content-Type'] = 'application/json';
       return h;
+    }
+
+    function formatExpiry(expiresAt) {
+      if (!expiresAt) return { label: 'Bez roka isteka', expired: false };
+      const ts = Date.parse(expiresAt);
+      if (Number.isNaN(ts)) return { label: 'Bez roka isteka', expired: false };
+      const dateStr = new Date(ts).toLocaleDateString('sr-ME');
+      const expired = ts <= Date.now();
+      return {
+        label: expired ? `Istekao: ${dateStr}` : `Važi do: ${dateStr}`,
+        expired
+      };
     }
 
     async function login(e) {
@@ -171,6 +203,17 @@
       render();
     }
 
+    function setSearch(v) {
+      searchQuery = v || '';
+      render();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      if (byId('searchInput')) byId('searchInput').value = '';
+      render();
+    }
+
     async function loadAds() {
       byId('statusMsg').textContent = 'Učitavanje...';
       try {
@@ -184,7 +227,6 @@
         }
         if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
         ads = await r.json();
-        byId('statusMsg').textContent = `Ukupno oglasa: ${ads.length}`;
         render();
       } catch (err) {
         byId('statusMsg').textContent = `Greška: ${err.message}`;
@@ -205,6 +247,15 @@
       }
     }
 
+    async function extendAd(id, days) {
+      const ad = ads.find((x) => String(x.id) === String(id));
+      const now = Date.now();
+      const currentExp = ad && ad.expires_at ? Date.parse(ad.expires_at) : NaN;
+      const base = !Number.isNaN(currentExp) && currentExp > now ? currentExp : now;
+      const nextExpiresAt = new Date(base + days * 24 * 60 * 60 * 1000).toISOString();
+      await updateAd(id, { expires_at: nextExpiresAt, status: 'approved' });
+    }
+
     async function deleteAd(id) {
       if (!confirm('Obrisati ovaj oglas trajno?')) return;
       try {
@@ -221,29 +272,55 @@
 
     function render() {
       const list = byId('adsList');
-      const rows = currentTab === 'all' ? ads : ads.filter((a) => a.status === currentTab);
+      const needle = norm(searchQuery).trim();
+
+      const rows = ads
+        .filter((a) => currentTab === 'all' || a.status === currentTab)
+        .filter((a) => {
+          if (!needle) return true;
+          const hay = norm(`${a.title || ''} ${a.info || ''} ${a.city || ''} ${a.type || ''} ${a.status || ''}`);
+          return hay.includes(needle);
+        });
+
+      byId('statusMsg').textContent = needle
+        ? `Prikazano: ${rows.length} / Ukupno: ${ads.length}`
+        : `Ukupno oglasa: ${ads.length}`;
+
       if (!rows.length) {
-        list.innerHTML = `<div class="box muted">Nema oglasa u ovoj rubrici.</div>`;
+        list.innerHTML = `<div class="box muted">Nema oglasa za izabrani filter ili pretragu.</div>`;
         return;
       }
-      list.innerHTML = rows.map((a) => `
+
+      list.innerHTML = rows.map((a) => {
+        const exp = formatExpiry(a.expires_at);
+        return `
         <div class="box">
           <div style="margin-bottom:6px;">
             <span class="badge ${esc(a.status)}">${esc(a.status)}</span>
             ${a.featured ? '<span class="badge feat">ISTAKNUT</span>' : ''}
+            ${exp.expired ? '<span class="badge exp">ISTEKAO</span>' : ''}
             <span class="badge">${esc(a.city || '')}</span>
           </div>
           <strong>${esc(a.title)}</strong>
+          <div class="meta">${esc(exp.label)}</div>
           <div class="info">${esc(a.info)}</div>
           <div class="actions">
             ${a.status !== 'approved'
               ? `<button class="btn-ok" type="button" onclick="updateAd('${esc(a.id)}', {status:'approved'})">Odobri</button>`
               : `<button class="btn-ghost" type="button" onclick="updateAd('${esc(a.id)}', {status:'pending'})">Vrati na pending</button>`}
             <button class="btn-gold" type="button" onclick="updateAd('${esc(a.id)}', {featured:${!a.featured}})">${a.featured ? 'Ukloni istaknut' : 'Istakni'}</button>
-            <button class="btn-del" style="grid-column: span 2;" type="button" onclick="deleteAd('${esc(a.id)}')">Obriši</button>
+          </div>
+          <div class="extend-row">
+            <button class="btn-ext" type="button" onclick="extendAd('${esc(a.id)}', 30)">Produži +30d</button>
+            <button class="btn-ext" type="button" onclick="extendAd('${esc(a.id)}', 60)">Produži +60d</button>
+            <button class="btn-ext" type="button" onclick="extendAd('${esc(a.id)}', 120)">Produži +120d</button>
+          </div>
+          <div class="actions" style="grid-template-columns: 1fr;">
+            <button class="btn-del" type="button" onclick="deleteAd('${esc(a.id)}')">Obriši</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     if (token) showApp();
